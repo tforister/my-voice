@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Voice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Voice">
+<meta name="theme-color" content="#eef2f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1615" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --bg:#eef2f1; --card:#ffffff; --ink:#13211e; --soft:#50625d; --line:#b9c7c3;
+  --go:#0b5c4c; --go-ink:#ffffff; --stop:#a1261c; --press:#dbe6e2; --focus:#1a63c9;
+  --scale:1;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0f1615; --card:#1b2523; --ink:#f0f5f3; --soft:#a9bab5; --line:#41524d;
+    --go:#7fdcc4; --go-ink:#06231c; --stop:#ff9a8c; --press:#2a3835; --focus:#8bb8ff; }
+}
+*{box-sizing:border-box}
+html{font-size:calc(18px * var(--scale));-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.35;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+main{max-width:44rem;margin:0 auto;
+  padding:max(.6rem,env(safe-area-inset-top)) max(.8rem,env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(.8rem,env(safe-area-inset-left))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:2px solid var(--line);background:var(--card);border-radius:.8rem;padding:.6rem .8rem;min-height:3rem}
+button:active{background:var(--press)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.4rem}
+#status{color:var(--soft);font-size:.86rem;min-height:1.2em;flex:1}
+#status.warn{color:var(--ink);font-weight:600}
+.quiet{border-color:transparent;background:transparent;color:var(--soft);font-size:.9rem;min-height:2.7rem;padding:.3rem .5rem}
+
+#box{width:100%;min-height:7.2rem;max-height:40vh;resize:none;border:2px solid var(--line);border-radius:.8rem;background:var(--card);
+  padding:.7rem .8rem;font-size:1.5rem;line-height:1.3;display:block}
+#box::placeholder{color:var(--soft);opacity:1}
+#speak{width:100%;margin-top:.6rem;min-height:4.4rem;font-size:1.6rem;font-weight:700;background:var(--go);border-color:var(--go);color:var(--go-ink)}
+#speak.busy{background:var(--card);color:var(--stop);border-color:var(--stop)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+
+h2{font-size:1rem;margin:1.5rem 0 .5rem;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.grid button{min-height:4rem;font-size:1.15rem;font-weight:600;text-align:left;overflow-wrap:anywhere}
+.grid button span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.grid button.on,.list button.on{border-color:var(--go);box-shadow:inset 0 0 0 2px var(--go)}
+.list{display:grid;gap:.5rem}
+.list button{text-align:left;width:100%;overflow-wrap:anywhere}
+.list button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+section.panel{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:.9rem;margin-top:1rem}
+section.panel h2{margin:0 0 .4rem;font-size:1.15rem}
+section.panel p{margin:.3rem 0 .7rem;color:var(--soft);font-size:.9rem}
+section.panel p.say{color:var(--ink);font-weight:600}
+label{display:block;font-size:.9rem;font-weight:600;margin:.7rem 0 .25rem}
+input[type=text],input[type=password],select{width:100%;min-height:3rem;border:2px solid var(--line);border-radius:.6rem;background:var(--bg);padding:.4rem .6rem}
+input[type=range]{width:100%;min-height:2.6rem;accent-color:var(--go)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.row button{flex:1 1 9rem}
+.main{background:var(--go);border-color:var(--go);color:var(--go-ink);font-weight:700}
+.item{border-top:2px solid var(--line);padding:.7rem 0}
+.item:first-child{border-top:0}
+.item .row{margin-top:.4rem}
+.item .row{flex-wrap:nowrap}
+.item .row + .row{margin-top:.5rem}
+progress{width:100%;height:1.2rem;accent-color:var(--go)}
+section.panel p.say:empty{margin:0}
+details{border-top:2px solid var(--line);margin-top:1rem;padding-top:.4rem}
+summary{cursor:pointer;padding:.7rem 0;font-weight:600}
+.credit{color:var(--soft);font-size:.75rem;margin:1.2rem .2rem 0}
+.item .row button{flex:1 1 auto;font-size:.8rem;min-height:2.7rem;padding:.3rem .35rem}
+.item .row button.arrow{flex:0 0 2.6rem;font-size:1.1rem}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="top">
+    <div id="status" role="status" aria-live="polite"></div>
+    <button class="quiet" id="openSetup">Setup</button>
+  </div>
+  <textarea id="box" placeholder="Type here" aria-label="Type what you want to say" enterkeyhint="send" autocapitalize="sentences" autocomplete="off"></textarea>
+  <button id="speak">Speak</button>
+  <div class="pair">
+    <button id="clear">Clear</button>
+    <button id="keep">Save as button</button>
+  </div>
+  <h2 id="phrasesTitle">Tap to say</h2>
+  <div class="grid" id="phrases"></div>
+  <div id="recentWrap" hidden>
+    <h2>Said before</h2>
+    <div class="list" id="recent"></div>
+  </div>
+</main>
+
+<main id="setup" hidden>
+  <div class="top">
+    <strong style="font-size:1.3rem">Setup</strong>
+    <button class="main" id="closeSetup">Done</button>
+  </div>
+  <section class="panel" id="nosave" hidden>
+    <p class="say" style="margin:0">Nothing is being saved right now. If this is only a preview, that is normal. On the real phone, close the app and open it again before changing anything.</p>
+  </section>
+
+  <section class="panel">
+    <h2>My own voice</h2>
+    <div id="localBox">
+      <p>Made on this phone. Free, and works without internet after the first setup.</p>
+      <div id="localList"></div>
+      <div id="localProg" hidden><progress id="localBar" max="100" value="0"></progress></div>
+      <p class="say" id="localMsg" role="status" aria-live="polite"></p>
+      <div class="row"><button class="main" id="loadVoice">Load voice file</button><button id="dropLocal" hidden>Remove</button></div>
+      <input type="file" id="voiceFile" accept=".json,application/json,audio/*" hidden>
+    </div>
+    <div class="row" id="prepRow" hidden><button class="main" id="prep">Save all buttons in my voice</button></div>
+    <p class="say" id="voiceMsg" role="status" aria-live="polite"></p>
+    <details id="cloudBox">
+      <summary>ElevenLabs voice (best quality, needs internet)</summary>
+      <div id="voiceOff">
+        <p>Once the ElevenLabs voice is ready, paste the API key here. It stays on this phone.</p>
+        <label for="key">API key</label>
+        <input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="row"><button class="main" id="find">Find my voice</button></div>
+        <div id="pick" hidden>
+          <label for="voice">Choose the voice</label>
+          <select id="voice"></select>
+          <div class="row"><button class="main" id="useVoice">Use this voice</button></div>
+        </div>
+        <div id="manual" hidden>
+          <label for="voiceId">Voice ID</label>
+          <input type="text" id="voiceId" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="row"><button class="main" id="useId">Use this voice</button></div>
+        </div>
+      </div>
+      <div id="voiceOn" hidden>
+        <p class="say">Connected: <span id="voiceName"></span></p>
+        <label for="model">Voice quality</label>
+        <select id="model">
+          <option value="eleven_v4_turbo">Fast reply (best for talking)</option>
+          <option value="eleven_v4">Highest quality (slower)</option>
+          <option value="eleven_flash_v2_5">Older, fast</option>
+          <option value="eleven_multilingual_v2">Older, natural</option>
+        </select>
+        <div class="row"><button class="main" id="testVoice">Test it</button><button id="disconnect">Disconnect</button></div>
+      </div>
+      <p class="say" id="cloudMsg" role="status" aria-live="polite"></p>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2>Buttons</h2>
+    <p>If a button sounds off, tap “New take” to have it said again a different way. “Add recording” plays a real recording instead.</p>
+    <div id="editor"></div>
+    <div class="row"><button class="main" id="addPhrase">Add a button</button></div>
+    <input type="file" id="clipFile" accept="audio/*,video/mp4,video/quicktime" hidden>
+  </section>
+
+  <section class="panel">
+    <h2>Backup voice</h2>
+    <p>The phone’s built-in voice. It speaks when your own voice is not set up or cannot be reached.</p>
+    <label for="sysVoice">Voice</label>
+    <select id="sysVoice"></select>
+    <label for="rate">Speed</label>
+    <input type="range" id="rate" min="0.6" max="1.4" step="0.05">
+    <div class="row"><button id="testSys">Test it</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>Text size</h2>
+    <select id="size" aria-label="Text size">
+      <option value="1">Normal</option><option value="1.2">Large</option><option value="1.4">Extra large</option>
+    </select>
+  </section>
+
+  <section class="panel">
+    <h2>Safety copy</h2>
+    <p>Saves the voice, buttons, recordings and saved speech to one file. Load it on another phone to set that phone up the same way. The ElevenLabs key is left out.</p>
+    <div class="row"><button id="backup">Save a copy</button><button id="restore">Load a copy</button></div>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+    <p class="say" id="backupMsg" role="status" style="margin:.7rem 0 0"></p>
+  </section>
+  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).</p>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const API = 'https://api.elevenlabs.io/v1';
+const MODELS = ['eleven_v4_turbo','eleven_v4','eleven_flash_v2_5','eleven_multilingual_v2'];
+const WAIT_MS = 6000;        // longest wait for ElevenLabs before the next voice steps in
+const WAIT_LOCAL = 15000;    // longest wait for the voice made on this phone
+const KEEP_RECENT_AUDIO = 300;
+const DEFAULTS = ['Yes','No','Thank you','I love you','I need help','I’m hurting','Water, please','I need the bathroom',
+  'Give me a minute','I’m okay','Come here, please','I can’t talk, but I can hear you fine. I type and my phone speaks for me.'];
+
+/* ---------- storage: IndexedDB, with memory as a safety net ---------- */
+let persistent = true, dbp = null;
+const mem = {kv:new Map(), audio:new Map()};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const limit = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error('timeout'); })]);
+
+function db(){
+  if (!dbp) dbp = new Promise((ok, no) => {
+    const r = indexedDB.open('my-voice', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('audio'); };
+    r.onsuccess = () => { r.result.onclose = () => { dbp = null; }; r.result.onversionchange = () => { r.result.close(); dbp = null; }; ok(r.result); };
+    r.onerror = () => no(r.error);
+  }).catch(e => { dbp = null; throw e; });
+  return dbp;
+}
+async function idb(store, mode, fn){
+  for (let i = 0; ; i++) {
+    try {
+      const d = await limit(db(), 3000);
+      return await limit(new Promise((ok, no) => {
+        const t = d.transaction(store, mode), q = fn(t.objectStore(store));
+        t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error || new Error('aborted'));
+      }), 8000);
+    } catch (e) { dbp = null; if (i >= 1) throw e; await wait(150); }
+  }
+}
+async function get(store, k){
+  if (mem[store].has(k)) return mem[store].get(k);
+  if (!persistent) return undefined;
+  return idb(store, 'readonly', s => s.get(k));
+}
+async function put(store, k, v){
+  if (store === 'kv' || mem.audio.has(k) || !persistent) mem[store].set(k, v);
+  if (persistent) { try { await idb(store, 'readwrite', s => s.put(v, k)); } catch (e) { note('Could not save to this phone. It may be full.', true); throw e; } }
+}
+async function del(store, k){ mem[store].delete(k); if (persistent) await idb(store, 'readwrite', s => s.delete(k)); }
+
+/* ---------- state ---------- */
+let phrases = [], recent = [], audioIndex = {}, voices = [];
+let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1'};
+const save = (k, v) => put('kv', k, v).catch(() => {});
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const tidy = t => t.replace(/\s+/g, ' ').trim();
+const connected = () => !!(cfg.key && cfg.voiceId);
+const sources = () => [connected() && {kind:'cloud', id:cfg.voiceId + '|' + cfg.model}, cfg.local && voices.some(v => v.id === cfg.local) && {kind:'local', id:cfg.local}].filter(Boolean);
+const own = () => sources().length > 0;               // is any copy of his own voice set up?
+const keyFor = (src, t) => src.id + '|' + tidy(t);
+const pinnedKeys = () => new Set(sources().flatMap(src => phrases.map(p => keyFor(src, p.text))));
+
+function note(msg, warn){ $('status').textContent = msg; $('status').className = warn ? 'warn' : ''; }
+function idleNote(){
+  if (!own()) return note('Speaking in: phone voice');
+  note(!connected() && engState === 'loading' ? 'Getting my voice ready. Saved buttons work now.' : 'Speaking in: my voice');
+}
+
+/* ---------- playing sound ---------- */
+const player = new Audio(); player.preload = 'auto'; player.setAttribute('playsinline', '');
+const SILENCE = (() => { // 0.05 s of silence, used to unlock sound inside a tap
+  const n = 400, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); b.setUint32(4, 36 + n, true); w(8,'WAVEfmt '); b.setUint32(16,16,true); b.setUint16(20,1,true); b.setUint16(22,1,true);
+  b.setUint32(24,8000,true); b.setUint32(28,8000,true); b.setUint16(32,1,true); b.setUint16(34,8,true); w(36,'data'); b.setUint32(40,n,true);
+  for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b.buffer], {type:'audio/wav'}));
+})();
+const synth = window.speechSynthesis || null;
+let run = 0, url = null, synthPrimed = false, stopPlaying = null, activeBtn = null;
+
+function unlock(){ // must run directly inside a tap
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  player.src = SILENCE; const p = player.play(); if (p) p.catch(() => {});
+  if (synth && !synthPrimed) { synthPrimed = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) {} }
+}
+function playBuffer(rec, me){
+  return new Promise((ok, no) => {
+    if (me !== run) return ok();
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([rec.buf], {type: rec.type || 'audio/mpeg'}));
+    const done = f => { player.onended = player.onerror = null; stopPlaying = null; f(); };
+    player.onended = () => done(ok);
+    player.onerror = () => done(() => no(new Error('cannot play')));
+    stopPlaying = () => done(ok);
+    player.src = url;
+    const p = player.play(); if (p) p.catch(e => { if (me === run) done(() => no(e)); });
+  });
+}
+function sysVoices(){
+  if (!synth) return [];
+  const all = synth.getVoices() || [], en = all.filter(v => /^en/i.test(v.lang));
+  return en.length ? en : all;
+}
+function chosenSysVoice(){
+  const v = sysVoices();
+  return v.find(x => x.voiceURI === cfg.sysVoice) || v.find(x => /^en[-_]US/i.test(x.lang) && x.localService && /\b(aaron|evan|nathan|tom|alex)\b/i.test(x.name))
+    || v.find(x => /^en[-_]US/i.test(x.lang) && x.localService) || v.find(x => x.localService) || v[0] || null;
+}
+function sentences(t){ // short pieces: long ones get cut off by some phones
+  const out = [];
+  for (const s of t.match(/[^.!?\n]+[.!?]*\s*|\n/g) || [t]) {
+    let r = s.trim();
+    while (r.length > 180) { let i = r.lastIndexOf(' ', 180); if (i < 60) i = 180; out.push(r.slice(0, i)); r = r.slice(i).trim(); }
+    if (r) out.push(r);
+  }
+  return out.length ? out : [t];
+}
+function speakSystem(text, me){
+  return new Promise(async (ok, no) => {
+    if (!synth) return no(new Error('no voice'));
+    synth.cancel(); await wait(60);
+    if (me !== run) return ok();
+    const v = chosenSysVoice(), parts = sentences(text);
+    let i = 0, over = false;
+    const end = f => { if (!over) { over = true; stopPlaying = null; clearInterval(tick); f(); } };
+    stopPlaying = () => { end(ok); synth.cancel(); };
+    let began = false, lastSign = Date.now();
+    const tick = setInterval(() => { // some phones never report start or end
+      if (synth.speaking) { began = true; lastSign = Date.now(); if (synth.paused) synth.resume(); return; }
+      if (Date.now() - lastSign > (began ? 1500 : 4000)) end(began ? ok : () => no(new Error('no voice')));
+    }, 250);
+    const next = () => {
+      if (over) return;
+      if (i >= parts.length) return end(ok);
+      const u = speakSystem.current = new SpeechSynthesisUtterance(parts[i++]);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = cfg.rate; u.volume = 1;
+      u.onstart = () => { began = true; lastSign = Date.now(); };
+      u.onend = () => { lastSign = Date.now(); next(); };
+      u.onerror = e => { if (/interrupted|canceled/.test(e.error)) return; end(() => no(new Error(e.error || 'no voice'))); };
+      synth.speak(u);
+    };
+    next();
+  });
+}
+
+/* ---------- his own voice ---------- */
+class VoiceError extends Error { constructor(code, m){ super(m); this.code = code; } }
+const pending = new Map();
+function makeCloud(text){ // one request per sentence, even if tapped twice
+  const k = cfg.voiceId + '|' + cfg.model + '|' + tidy(text);
+  if (!pending.has(k)) pending.set(k, requestAudio(tidy(text), k).finally(() => pending.delete(k)));
+  return pending.get(k);
+}
+async function requestAudio(text, k){
+  const id = cfg.voiceId, key = cfg.key;
+  const order = [cfg.model, ...MODELS.filter(m => m !== cfg.model)];
+  let last;
+  for (const model of order) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+    try {
+      const r = await fetch(API + '/text-to-speech/' + encodeURIComponent(id) + '?output_format=mp3_44100_128', {
+        method:'POST', signal:stop.signal, headers:{'xi-api-key':key, 'Content-Type':'application/json'},
+        body: JSON.stringify({text, model_id:model})
+      });
+      if (r.ok) {
+        const buf = await r.arrayBuffer();
+        if (buf.byteLength < 200) throw new VoiceError(0, 'empty');
+        const rec = {buf, type:'audio/mpeg'};
+        remember(k, rec);
+        return rec;
+      }
+      last = new VoiceError(r.status, (await r.text().catch(() => '')).slice(0, 300));
+      if (![400, 404, 422].includes(r.status)) throw last; // only a retired model is worth retrying
+    } finally { clearTimeout(timer); }
+  }
+  throw last;
+}
+async function remember(k, rec){
+  const pinned = pinnedKeys();
+  if (pinned.has(k)) mem.audio.set(k, rec);
+  try { await put('audio', k, rec); } catch (e) { return; }
+  audioIndex[k] = Date.now();
+  const loose = Object.keys(audioIndex).filter(x => !pinned.has(x)).sort((a, b) => audioIndex[b] - audioIndex[a]);
+  for (const old of loose.slice(KEEP_RECENT_AUDIO)) { delete audioIndex[old]; del('audio', old).catch(() => {}); }
+  save('audioIndex', audioIndex);
+}
+function why(e){
+  if (e && e.code === 401) return 'The API key was not accepted. Check Setup.';
+  if (e && (e.code === 402 || e.code === 429)) return 'The voice service is over its limit right now.';
+  if (e && e.code) return 'The voice service had a problem (' + e.code + ').';
+  return navigator.onLine === false ? 'No internet.' : 'Your voice could not be reached.';
+}
+
+/* ---------- his own voice, made on this phone ---------- */
+let eng = null, engState = 'off', engStart = null, engSpeed = 0, loadedRefs = new Set(), jobTail = Promise.resolve(), jobKind = '', wasCut = false, talk = null, failedAt = 0;
+const starts = n => { try { if (n === undefined) return +localStorage.getItem('my-voice-starting') || 0; localStorage.setItem('my-voice-starting', n); } catch (e) {} return 0; };
+const blocked = on => { try { if (on === undefined) return localStorage.getItem('my-voice-off') === '1'; on ? localStorage.setItem('my-voice-off', '1') : localStorage.removeItem('my-voice-off'); } catch (e) {} return false; };
+addEventListener('pagehide', () => starts(0)); // closed normally, so it was not a crash
+document.addEventListener('visibilitychange', () => { if (document.hidden) starts(0); });
+
+function startEngine(onEvent){
+  if (engStart) { if (onEvent && eng === null) engListeners.add(onEvent); return engStart; }
+  if (onEvent) engListeners.add(onEvent);
+  engState = 'loading'; starts(starts() + 1);
+  const tell = e => engListeners.forEach(f => f(e));
+  engStart = (async () => {
+    const mod = await import('./engine/index.js');
+    const open = async threads => { const t = new mod.PocketTTS({language:'english', ortBaseUrl:new URL('./engine/ort/', location.href).href, maxThreads:threads}); await t.load(tell); return t; };
+    let t;
+    try { t = await open(4); } catch (e) { if (!self.crossOriginIsolated || /fetch|HTTP|network|download/i.test(e.message)) throw e; t = await open(1); }
+    eng = t; loadedRefs = new Set(); engState = 'ready'; return t;
+  })();
+  engStart.then(() => { starts(0); blocked(false); engListeners.clear(); if (!$('home').hidden && $('speak').textContent === 'Speak') idleNote(); },
+    () => { starts(0); engListeners.clear(); engState = 'failed'; failedAt = Date.now(); engStart = null; eng = null; if (!$('home').hidden && $('speak').textContent === 'Speak') idleNote(); });
+  return engStart;
+}
+const engListeners = new Set();
+function closeEngine(){ if (eng) eng.destroy(); eng = null; engStart = null; engState = 'off'; loadedRefs = new Set(); }
+function cutShort(){ if (eng && eng.isGenerating) { wasCut = true; eng.stop().catch(() => {}); } }
+function job(kind, fn){ // the engine does one thing at a time; talking always goes before saving buttons
+  if (kind === 'talk' && jobKind === 'save') cutShort();
+  const p = jobTail.then(() => { jobKind = kind; wasCut = false; return fn(); }).finally(() => { jobKind = ''; });
+  jobTail = p.catch(() => {}); return p;
+}
+async function useRef(id){
+  if (loadedRefs.has(id)) return;
+  const v = voices.find(x => x.id === id); if (!v) throw new Error('voice missing');
+  await eng.loadVoiceEmbedding({data:new Float32Array(v.data), shape:v.shape}, id); loadedRefs.add(id);
+}
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS = '  twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+function words(n){
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
+  if (n < 1000) return ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + words(n % 100) : '');
+  return words(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + words(n % 1000) : '');
+}
+const ORD = {one:'first', two:'second', three:'third', five:'fifth', eight:'eighth', nine:'ninth', twelve:'twelfth'};
+const ordinal = n => words(n).replace(/[a-z]+$/, w => ORD[w] || (w.endsWith('y') ? w.slice(0, -1) + 'ieth' : w + 'th'));
+const digits = d => [...d].map(x => ONES[x]).join(' ');
+const year = n => n % 100 === 0 ? words(n / 100) + ' hundred' : words(Math.floor(n / 100)) + (n % 100 < 10 ? ' oh ' : ' ') + words(n % 100);
+function sayable(t){ // the engine reads digits poorly, so spell out the everyday ones
+  return t.replace(/\(?\b(\d{3})\)?[-. ]?(\d{3})[-. ](\d{4})\b/g, (m, a, b, c) => digits(a) + ', ' + digits(b) + ', ' + digits(c))
+    .replace(/\b(\d{3})-(\d{4})\b/g, (m, a, b) => digits(a) + ', ' + digits(b))
+    .replace(/\b(\d{1,3})(st|nd|rd|th)\b/gi, (m, n) => ordinal(+n))
+    .replace(/\b(\d{1,2}):([0-5]\d)\b/g, (m, h, i) => +h > 23 ? m : words(+h) + (i === '00' ? " o'clock" : +i < 10 ? ' oh ' + words(+i) : ' ' + words(+i)))
+    .replace(/\$(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d\d))?(?![\d,.]*\d)/g, (m, d, c) => { d = +d.replace(/,/g, ''); return d > 999999 ? m : words(d) + (d === 1 ? ' dollar' : ' dollars') + (+c ? ' and ' + words(+c) + (+c === 1 ? ' cent' : ' cents') : ''); })
+    .replace(/(\d)%/g, '$1 percent')
+    .replace(/\b\d{1,3}(?:,\d{3})+\b/g, m => { const n = +m.replace(/,/g, ''); return n > 999999 ? m : words(n); })
+    .replace(/\b911\b/g, 'nine one one')
+    .replace(/\b(\d+)\.(\d+)\b/g, (m, a, b) => +a > 999999 ? m : words(+a) + ' point ' + [...b].map(x => ONES[x]).join(' '))
+    .replace(/(^|[^\w.])(1[1-9]\d\d|20[1-9]\d)(?![\w]|\.\d)/g, (m, a, n) => a + year(+n))
+    .replace(/(^|[^\w.])(\d+)(?![\w]|\.\d)/g, (m, a, n) => a + (n.length > 6 || (n.length > 1 && n[0] === '0') ? digits(n) : words(+n)))
+    .replace(/&/g, ' and ').replace(/\bo'clock\s+(a\.?m|p\.?m)\b/gi, ' $1').replace(/ {2,}/g, ' ');
+}
+async function makeSentence(text, id, seed, kind, still){ // a take now and then comes out wrong, so quietly try another
+  for (let i = 0; ; i++) {
+    try { return await oneTake(text, id, seed + i * 31, kind, still); }
+    catch (e) { if (!/silent|unfinished/.test(e.message) || i >= (kind === 'save' ? 3 : 1)) throw e; }
+  }
+}
+async function oneTake(text, id, seed, kind, still){
+  await startEngine();
+  return job(kind, async () => {
+    if (!still()) throw new Error('cancelled');
+    await useRef(id);
+    const say_ = sayable(text), n = say_.split(/[\s-]+/).length, parts = [], t0 = performance.now();
+    const m = await eng.generate(say_, {voice:id, seed, maxFrames:Math.ceil((n * .8 + 4) * 12.5), onChunk:a => parts.push(a)});
+    if (!m.complete) throw new Error(wasCut ? 'cancelled' : 'unfinished');
+    const rate = eng.sampleRate, pcm = join(parts); let peak = 0, sum = 0, loud = 0;
+    for (const x of pcm) { const a = Math.abs(x); if (a > peak) peak = a; if (a > .01) { sum += x * x; loud++; } }
+    if (pcm.length < rate * .15 || peak < .02 || !Number.isFinite(sum)) throw new Error('silent');
+    const g = Math.min(.95 / peak, .14 / Math.sqrt(sum / loud)); // same loudness every time
+    for (let i = 0; i < pcm.length; i++) pcm[i] *= g;
+    engSpeed = m.audioDuration / ((performance.now() - t0) / 1000);
+    return {pcm, rate};
+  });
+}
+function join(parts){ const o = new Float32Array(parts.reduce((n, a) => n + a.length, 0)); let i = 0; for (const a of parts) { o.set(a, i); i += a.length; } return o; }
+function wav(pcm, rate){
+  const b = new DataView(new ArrayBuffer(44 + pcm.length * 2)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); b.setUint32(4, 36 + pcm.length * 2, true); w(8,'WAVEfmt '); b.setUint32(16,16,true); b.setUint16(20,1,true); b.setUint16(22,1,true);
+  b.setUint32(24,rate,true); b.setUint32(28,rate*2,true); b.setUint16(32,2,true); b.setUint16(34,16,true); w(36,'data'); b.setUint32(40,pcm.length*2,true);
+  for (let i = 0; i < pcm.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  return {buf:b.buffer, type:'audio/wav'};
+}
+const glue = made => wav(join(made.flatMap((m, i) => i ? [new Float32Array(Math.round(m.rate * .22)), m.pcm] : [m.pcm])), made[0].rate);
+const seedOf = p => 42 + ((p && p.take) || 0) * 977;
+async function makeLocal(text, id, seed, kind = 'save'){ // the whole text as one sound, saved for next time
+  const made = []; for (const part of sentences(text)) made.push(await makeSentence(part, id, seed, kind, () => true));
+  const rec = glue(made); await remember(id + '|' + tidy(text), rec); return rec;
+}
+async function speakLocal(text, id, me, btn, seed){ // plays each sentence as soon as it is ready; returns what is left unsaid
+  const mine = talk = {on:true}, parts = sentences(text), jobs = parts.map(p => { const j = makeSentence(p, id, seed, 'talk', () => mine.on); j.catch(() => {}); return j; });
+  Promise.all(jobs).then(made => remember(id + '|' + tidy(text), glue(made))).catch(() => {}); // kept for next time even if the phone voice had to step in
+  if (engSpeed && sayable(parts[0]).split(' ').length * .4 / engSpeed > WAIT_LOCAL / 1000) return {rest:text, slow:true}; // no point waiting
+  for (let i = 0; i < parts.length; i++) {
+    let m; try { m = await limit(jobs[i], i ? 30000 : WAIT_LOCAL); } catch (e) { return {rest:me === run ? parts.slice(i).join(' ') : '', slow:e.message === 'timeout'}; }
+    if (me !== run) return {rest:''};
+    setBusy(true); if (btn) btn.classList.add('on');
+    await playBuffer(wav(m.pcm, m.rate), me);
+    if (me !== run) return {rest:''};
+    if (i < parts.length - 1) await wait(160);
+  }
+  return {rest:''};
+}
+const getMine = (src, t) => limit(get('audio', keyFor(src, t)), 1500).catch(() => null);
+
+/* ---------- the one thing that matters: say it ---------- */
+function setBusy(on, label){
+  $('speak').textContent = on ? (label || 'Stop') : 'Speak';
+  $('speak').classList.toggle('busy', on);
+  if (!on && activeBtn) { activeBtn.classList.remove('on'); activeBtn = null; }
+}
+function stopAll(){ run++; if (talk) talk.on = false; talk = null; if (jobKind === 'talk') cutShort(); if (stopPlaying) stopPlaying(); player.pause(); if (synth) synth.cancel(); setBusy(false); }
+
+async function say(text, opts = {}){
+  text = text.trim();
+  if (!text) { $('box').focus(); return; }
+  stopAll(); unlock();
+  const me = run;
+  if (opts.btn) { activeBtn = opts.btn; activeBtn.classList.add('on'); }
+  setBusy(true); idleNote();
+  let reason = '';
+  const played = async rec => { // true when it is done; false to try the next voice
+    setBusy(true); if (opts.btn) opts.btn.classList.add('on');
+    try { await playBuffer(rec, me); finish(me, text, opts, ''); return true; }
+    catch (e) { if (e && e.name === 'NotAllowedError') { if (me === run) { setBusy(false); note('Ready. Tap again to hear it.', true); } return true; } return false; }
+  };
+  const waiting = () => { setBusy(true, 'Getting voice…  Stop'); if (opts.btn) opts.btn.classList.add('on'); };
+  try {
+    if (!opts.systemOnly) {
+      if (opts.phrase && opts.phrase.clip) { // a real recording always wins
+        const rec = await limit(get('audio', 'clip|' + opts.phrase.id), 1500).catch(() => null);
+        if (rec && await played(rec)) return;
+      }
+      const list = sources();
+      for (const src of list) { // already made before: instant, no internet
+        const rec = me === run && await getMine(src, text);
+        if (rec && me === run && await played(rec)) return;
+      }
+      for (const src of list) {
+        if (me !== run) return;
+        if (src.kind === 'cloud') {
+          if (navigator.onLine === false) { reason = 'No internet.'; continue; }
+          waiting(); let rec = null;
+          try { rec = await limit(makeCloud(text), WAIT_MS + Math.min(9000, text.length * 15)); }
+          catch (e) { reason = e.message === 'timeout' ? 'The internet is slow.' : why(e); }
+          if (me !== run) return;
+          if (rec && await played(rec)) return;
+        } else {
+          if (blocked() || engState === 'failed') { // do not make him wait on something that is not working
+            if (!blocked() && navigator.onLine !== false && Date.now() - failedAt > 60000) startEngine().catch(() => {});
+            reason = 'My voice is not ready.'; continue;
+          }
+          waiting();
+          const {rest, slow} = await speakLocal(text, src.id, me, opts.btn, seedOf(opts.phrase));
+          if (me !== run) return;
+          if (!rest) return finish(me, text, opts, '');
+          reason = slow ? 'This one takes a while to make.' : 'My voice is not ready.';
+          setBusy(true); note(reason + ' Using the phone voice.', true);
+          await speakSystem(rest, me);
+          return finish(me, text, opts, reason + ' Used the phone voice.');
+        }
+      }
+    }
+    if (me !== run) return;
+    setBusy(true);
+    if (reason) note(reason + ' Using the phone voice.', true);
+    await speakSystem(text, me);
+    finish(me, text, opts, reason ? reason + ' Used the phone voice.' : '');
+  } catch (e) {
+    if (me === run) { setBusy(false); note('No sound came out. Turn the volume up and tap Speak again.', true); }
+  }
+}
+function finish(me, text, opts, msg){
+  if (me !== run) return;
+  setBusy(false);
+  if (msg) note(msg, true); else idleNote();
+  if (opts.log) { recent = [text, ...recent.filter(x => x !== text)].slice(0, 15); save('recent', recent); drawRecent(); }
+}
+
+/* ---------- home screen ---------- */
+function drawPhrases(){
+  $('phrases').replaceChildren(...phrases.filter(p => p.text.trim()).map(p => {
+    const b = document.createElement('button'), s = document.createElement('span');
+    s.textContent = p.text; b.append(s); b.onclick = () => say(p.text, {phrase:p, btn:b}); return b;
+  }));
+  $('phrasesTitle').hidden = !phrases.length;
+}
+function drawRecent(){
+  $('recentWrap').hidden = !recent.length;
+  $('recent').replaceChildren(...recent.map(t => {
+    const b = document.createElement('button'), s = document.createElement('span');
+    s.textContent = t; b.append(s); b.onclick = () => say(t, {btn:b}); return b;
+  }));
+}
+let draftTimer;
+$('box').addEventListener('input', () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => save('draft', $('box').value), 300); });
+$('box').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); say($('box').value, {log:true}); } });
+$('speak').onclick = () => $('speak').classList.contains('busy') ? (stopAll(), idleNote()) : say($('box').value, {log:true});
+$('clear').onclick = () => { $('box').value = ''; save('draft', ''); $('box').focus(); };
+$('keep').onclick = () => {
+  const t = tidy($('box').value);
+  if (!t) { $('box').focus(); return; }
+  if (phrases.some(p => tidy(p.text) === t)) return note('That is already a button.');
+  phrases.unshift({id:newId(), text:t}); save('phrases', phrases); drawPhrases(); note('Saved as a button.');
+  if (own()) prepare(true);
+};
+
+/* ---------- setup screen ---------- */
+$('openSetup').onclick = () => { stopAll(); drawSetup(); $('home').hidden = true; $('setup').hidden = false; scrollTo(0, 0); };
+$('closeSetup').onclick = () => {
+  stopAll(); phrases = phrases.filter(p => p.text.trim()); save('phrases', phrases);
+  drawPhrases(); idleNote(); $('setup').hidden = true; $('home').hidden = false; scrollTo(0, 0);
+  if (own()) prepare(true);
+};
+function drawSetup(){
+  $('nosave').hidden = persistent;
+  $('voiceOff').hidden = connected(); $('voiceOn').hidden = !connected();
+  $('voiceName').textContent = cfg.voiceName || 'my voice'; $('model').value = cfg.model; $('prepRow').hidden = !own(); drawLocal();
+  $('rate').value = cfg.rate; $('size').value = cfg.size;
+  drawSysVoices(); drawEditor();
+}
+function drawSysVoices(){
+  const v = sysVoices(), pick = chosenSysVoice();
+  $('sysVoice').replaceChildren(...(v.length ? v : [{name:'Phone default', voiceURI:'', lang:''}]).map(x => {
+    const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name + (x.lang ? ' (' + x.lang + ')' : ''); return o;
+  }));
+  if (pick) $('sysVoice').value = pick.voiceURI;
+}
+function drawEditor(){
+  $('editor').replaceChildren(...phrases.map((p, i) => {
+    const d = document.createElement('div'); d.className = 'item';
+    const t = document.createElement('input'); t.type = 'text'; t.value = p.text; t.setAttribute('aria-label', 'Button ' + (i + 1));
+    t.oninput = () => { p.text = t.value; clearTimeout(draftTimer); draftTimer = setTimeout(() => save('phrases', phrases), 300); };
+    const r = document.createElement('div'); r.className = 'row';
+    const btn = (label, fn, cls, aria) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); r.append(b); return b; };
+    const up = btn('↑', () => move(i, -1), 'arrow', 'Move up'); up.disabled = i === 0;
+    const dn = btn('↓', () => move(i, 1), 'arrow', 'Move down'); dn.disabled = i === phrases.length - 1;
+    btn(p.clip ? 'Remove recording' : 'Add recording', () => p.clip ? dropClip(p) : askClip(p));
+    const r2 = document.createElement('div'); r2.className = 'row';
+    const add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => fn(b); r2.append(b); };
+    add('Hear it', () => say(p.text, {phrase:p}));
+    if (own() && !p.clip) add('New take', b => newTake(p, b));
+    btn('Delete', () => { if (confirm('Delete this button?\n\n' + p.text)) { if (p.clip) del('audio', 'clip|' + p.id).catch(() => {}); phrases.splice(i, 1); save('phrases', phrases); drawEditor(); } });
+    d.append(t, r2, r); return d;
+  }));
+}
+async function newTake(p, b){
+  const src = sources()[0]; if (!src || !p.text.trim()) return;
+  stopAll(); unlock(); const me = run; b.disabled = true; b.textContent = 'Getting…';
+  const old = await getMine(src, p.text), was = p.take || 0; p.take = was + 1;
+  try {
+    const rec = src.kind === 'cloud' ? await makeCloud(p.text) : await makeLocal(p.text, src.id, seedOf(p), 'talk');
+    mem.audio.set(keyFor(src, p.text), rec); save('phrases', phrases); b.textContent = 'Playing'; await playBuffer(rec, me);
+  } catch (e) { p.take = was; if (old) mem.audio.set(keyFor(src, p.text), old); if (e.message !== 'cancelled') alert('That did not work. The button keeps the way it sounded before.'); }
+  b.disabled = false; b.textContent = 'New take';
+}
+function move(i, d){ const [p] = phrases.splice(i, 1); phrases.splice(i + d, 0, p); save('phrases', phrases); drawEditor(); }
+$('addPhrase').onclick = () => { phrases.push({id:newId(), text:''}); drawEditor(); $('editor').lastElementChild.querySelector('input').focus(); };
+
+let clipFor = null;
+function askClip(p){ clipFor = p; $('clipFile').value = ''; $('clipFile').click(); }
+$('clipFile').onchange = async () => {
+  const f = $('clipFile').files[0], p = clipFor; if (!f || !p) return;
+  if (f.size > 20e6) return alert('That file is too big. Use a short clip, under 20 MB.');
+  const rec = {buf: await f.arrayBuffer(), type: f.type || 'audio/mpeg'};
+  mem.audio.set('clip|' + p.id, rec);
+  try { await put('audio', 'clip|' + p.id, rec); } catch (e) { mem.audio.delete('clip|' + p.id); return alert('That recording could not be saved. The phone may be full.'); }
+  p.clip = true; save('phrases', phrases); drawEditor();
+};
+function dropClip(p){ if (!confirm('Remove the recording from this button?')) return; p.clip = false; del('audio', 'clip|' + p.id).catch(() => {}); save('phrases', phrases); drawEditor(); }
+
+const vmsg = m => { $('voiceMsg').textContent = m; }, cmsg = m => { $('cloudMsg').textContent = m; };
+$('find').onclick = async () => {
+  const key = $('key').value.trim(); if (!key) return $('key').focus();
+  cmsg('Looking…'); $('find').disabled = true;
+  try {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+    const r = await fetch(API + '/voices', {headers:{'xi-api-key':key}, signal:stop.signal}).finally(() => clearTimeout(timer));
+    if (!r.ok) throw new VoiceError(r.status, await r.text().catch(() => ''));
+    const own = v => v.category && v.category !== 'premade';
+    const list = ((await r.json()).voices || []).sort((a, b) => own(b) - own(a));
+    if (!list.length) throw new VoiceError(0, 'none');
+    $('voice').replaceChildren(...list.map(v => { const o = document.createElement('option'); o.value = v.voice_id; o.dataset.name = v.name; o.textContent = v.name + (own(v) ? ' (yours)' : ''); return o; }));
+    $('pick').hidden = false; $('manual').hidden = true; cmsg('');
+  } catch (e) {
+    $('manual').hidden = false; $('pick').hidden = true;
+    cmsg(e.code === 401 ? 'That key could not list voices. Check it, or type the Voice ID below.' : e.code === 0 ? 'No voices found on that account yet.' : why(e) + ' You can type the Voice ID below.');
+  }
+  $('find').disabled = false;
+};
+function connect(id, name){ cfg.key = $('key').value.trim(); cfg.voiceId = id; cfg.voiceName = name; save('cfg', cfg); $('key').value = ''; cmsg('Connected. Tap “Test it”.'); drawSetup(); }
+$('useVoice').onclick = () => { const o = $('voice').selectedOptions[0]; if (o) connect(o.value, o.dataset.name); };
+$('useId').onclick = () => { const v = $('voiceId').value.trim(); if (v && $('key').value.trim()) connect(v, 'my voice'); };
+$('model').onchange = () => { cfg.model = $('model').value; save('cfg', cfg); };
+$('disconnect').onclick = () => { if (!confirm('Disconnect the ElevenLabs voice?')) return; cfg.key = cfg.voiceId = cfg.voiceName = ''; save('cfg', cfg); cmsg(''); drawSetup(); };
+$('testVoice').onclick = async () => {
+  stopAll(); unlock(); const me = run; cmsg('Getting voice…');
+  try { await limit(makeCloud('Hi. This is my voice.'), 25000).then(r => { cmsg('Playing. If it is quiet, turn the volume up.'); return playBuffer(r, me); }); cmsg('Working.'); }
+  catch (e) { cmsg(e.message === 'timeout' ? 'The internet is too slow right now. Try again.' : why(e)); }
+};
+let preparing = false, again = false;
+async function saveOne(p){ // make sure one button is saved in the best voice we have
+  let failed = null;
+  for (const src of sources()) {
+    const have = await getMine(src, p.text); if (have) { mem.audio.set(keyFor(src, p.text), have); return; }
+    if (src.kind === 'cloud' && navigator.onLine === false) { failed = new Error('offline'); continue; }
+    for (let tries = 0; tries < 20; tries++) {
+      try { const rec = src.kind === 'cloud' ? await makeCloud(p.text) : await makeLocal(p.text, src.id, seedOf(p)); mem.audio.set(keyFor(src, p.text), rec); return; }
+      catch (e) { failed = e; if (e.message !== 'cancelled') break; await wait(700); while ($('speak').classList.contains('busy')) await wait(400); } // someone is talking: wait, then carry on
+    }
+  }
+  throw failed || new Error('no voice');
+}
+async function prepare(quiet){
+  if (preparing) { again = true; return; } preparing = true;
+  let done = 0, failed = null; const list = phrases.filter(p => p.text.trim() && !p.clip);
+  $('prep').disabled = true; if (!quiet) vmsg('Saving 1 of ' + list.length + '… Keep the app open.');
+  for (const p of list) {
+    if (!own()) break;
+    try { await saveOne(p); done++; if (!quiet && done < list.length) vmsg('Saving ' + (done + 1) + ' of ' + list.length + '… Keep the app open.'); }
+    catch (e) { failed = e; if (!connected() && engState === 'failed') break; }
+  }
+  if (!quiet) vmsg(failed ? 'Saved ' + done + ' of ' + list.length + '. Tap again to finish.' : 'All ' + done + ' buttons now play in my voice without internet.');
+  preparing = false; $('prep').disabled = false; if (again) { again = false; prepare(true); }
+}
+$('prep').onclick = () => prepare(false);
+
+/* ---------- setting up the voice on this phone ---------- */
+const lmsg = m => { $('localMsg').textContent = m; };
+const HELLO = 'Hi, it’s me. How are you doing today?';
+function drawLocal(){
+  $('dropLocal').hidden = !voices.length; $('loadVoice').textContent = voices.length ? 'Load another voice file' : 'Load voice file'; $('loadVoice').className = voices.length ? '' : 'main';
+  $('localList').replaceChildren(...voices.map(v => {
+    const d = document.createElement('div'), n = document.createElement('strong'), r = document.createElement('div'), h = document.createElement('button'), u = document.createElement('button');
+    d.className = 'item'; r.className = 'row'; n.textContent = v.name; h.textContent = 'Hear it'; u.textContent = v.id === cfg.local ? 'In use' : 'Use this one';
+    if (v.id === cfg.local) u.className = 'main'; u.setAttribute('aria-pressed', v.id === cfg.local);
+    h.onclick = () => hear(HELLO, v.id, h, lmsg); u.onclick = () => { cfg.local = v.id; save('cfg', cfg); vmsg('Now tap “Save all buttons in my voice”.'); drawSetup(); };
+    r.append(h, u); d.append(n, r); return d;
+  }));
+}
+async function hear(text, id, btn, tell, phrase){ // play one sentence in Setup
+  stopAll(); unlock(); const me = run, label = btn.textContent; btn.disabled = true; btn.textContent = 'Getting…'; tell(engState === 'ready' ? '' : 'Getting the voice ready. This can take a little while.');
+  try {
+    let rec = await limit(get('audio', id + '|' + tidy(text)), 1500).catch(() => null);
+    if (!rec) { rec = await makeLocal(text, id, seedOf(phrase), 'talk'); if (engSpeed && engSpeed < .6) tell('This phone takes a while to make new sentences. Saved buttons still play right away.'); else tell(''); } else tell('');
+    btn.textContent = 'Playing'; await playBuffer(rec, me);
+  } catch (e) { if (e.message !== 'cancelled') tell('That did not work. Check the internet and try again.'); }
+  btn.disabled = false; btn.textContent = label;
+}
+$('loadVoice').onclick = () => { $('voiceFile').value = ''; $('voiceFile').click(); };
+$('voiceFile').onchange = async () => {
+  const f = $('voiceFile').files[0]; if (!f) return;
+  let list;
+  try {
+    if (/json/i.test(f.type) || /\.json$/i.test(f.name)) {
+      const d = JSON.parse(await f.text());
+      if (d.app === 'my-voice') { return lmsg('That is a safety copy. Load it under “Safety copy” below.'); }
+      if (d.app !== 'my-voice-pack' || !d.voices.length) throw 0;
+      list = d.voices.map(v => ({name:String(v.name), buf:from64(v.data)}));
+    } else list = [{name:f.name.replace(/\.[^.]+$/, ''), buf:await f.arrayBuffer()}];
+  } catch (e) { return lmsg('That is not a voice file.'); }
+  let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  $('loadVoice').disabled = true; $('localProg').hidden = false; $('localBar').removeAttribute('value'); lmsg('Starting…');
+  const got = {};
+  const onEvent = e => {
+    if (e.type !== 'progress') return; got[e.label] = [e.loaded, e.total, e.fromCache];
+    const all = Object.values(got), mb = n => Math.round(n / 1e6), now = all.reduce((n, a) => n + a[0], 0);
+    if (all.some(a => !a[2] && a[1] > 1e6)) { lmsg('Downloading the voice maker: ' + mb(now) + ' of about 125 MB. This happens once. Keep the app open.'); $('localBar').value = Math.min(99, now / 1.255e6); }
+  };
+  try {
+    const t = await startEngine(onEvent), mod = await import('./engine/index.js'), fresh = [];
+    for (let i = 0; i < list.length; i++) {
+      lmsg('Learning the voice, ' + (i + 1) + ' of ' + list.length + '…' + (i ? '' : ' There is one more download here, about 40 MB.') + ' Keep the app open.'); $('localBar').removeAttribute('value');
+      const {audio, sampleRate} = await mod.decodeAudioFile(new Blob([list[i].buf]));
+      const e = await job('save', () => t.encodeVoice(audio.slice(0, Math.round(sampleRate * 20)), {inputSampleRate:sampleRate}));
+      fresh.push({id:'v' + newId() + i, name:list[i].name, shape:[...e.shape], data:e.data.buffer.slice(e.data.byteOffset, e.data.byteOffset + e.data.byteLength)});
+    }
+    voices = [...fresh, ...voices].slice(0, 6); if (!voices.some(v => v.id === cfg.local)) cfg.local = fresh[0].id;
+    await put('kv', 'voices', voices); save('cfg', cfg); closeEngine(); startEngine().catch(() => {}); // restart without the learning part, to use less memory
+    lmsg(list.length > 1 ? 'Ready. Tap “Hear it” on each one and use the one that sounds most like you.' : 'Ready. Tap “Hear it”.');
+  } catch (e) {
+    lmsg(navigator.onLine === false || /fetch|HTTP|network|Incomplete/i.test(e.message) ? 'The download did not finish. Check the Wi-Fi and load the file again. It picks up from what it already has.' : 'This phone could not run the voice maker. The ElevenLabs voice below will still work.');
+    if (!eng) closeEngine();
+  }
+  $('loadVoice').disabled = false; $('localProg').hidden = true; if (lock) lock.release().catch(() => {}); drawSetup();
+};
+$('dropLocal').onclick = () => { if (!confirm('Remove the voice made on this phone?')) return; voices = []; cfg.local = ''; save('voices', voices); save('cfg', cfg); closeEngine(); lmsg(''); vmsg(''); drawSetup(); };
+
+$('sysVoice').onchange = () => { cfg.sysVoice = $('sysVoice').value; save('cfg', cfg); };
+$('rate').onchange = () => { cfg.rate = +$('rate').value; save('cfg', cfg); };
+$('testSys').onclick = () => say('This is the backup voice.', {systemOnly:true});
+$('size').onchange = () => { cfg.size = $('size').value; applySize(); save('cfg', cfg); };
+function applySize(){ document.documentElement.style.setProperty('--scale', cfg.size); }
+
+/* ---------- safety copy ---------- */
+const to64 = buf => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(new Blob([buf])); });
+const from64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+$('backup').onclick = async () => {
+  $('backupMsg').textContent = 'Working…';
+  try {
+    const audio = {};
+    for (const p of phrases) for (const k of [p.clip && 'clip|' + p.id, ...sources().map(src => keyFor(src, p.text))]) {
+      const r = k && await get('audio', k).catch(() => null); if (r) audio[k] = {type:r.type, data:await to64(r.buf)};
+    }
+    const file = new File([JSON.stringify({app:'my-voice', v:2, phrases, recent, cfg:{...cfg, key:''}, audio, voices:await Promise.all(voices.map(async v => ({id:v.id, name:v.name, shape:v.shape, data:await to64(v.data)})))})], 'my-voice-copy.json', {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove();
+    $('backupMsg').textContent = 'Saved to this phone’s downloads.';
+  } catch (e) { $('backupMsg').textContent = 'The copy could not be made.'; }
+};
+$('restore').onclick = () => { $('restoreFile').value = ''; $('restoreFile').click(); };
+$('restoreFile').onchange = async () => {
+  const f = $('restoreFile').files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app === 'my-voice-pack') { $('backupMsg').textContent = 'That is a voice file. Load it under “My own voice” above.'; return; }
+    if (d.app !== 'my-voice' || !Array.isArray(d.phrases)) throw 0;
+    if (!confirm('Replace the buttons on this phone with the ones in the copy?')) return;
+    for (const [k, r] of Object.entries(d.audio || {})) { const rec = {buf:from64(r.data), type:r.type}; mem.audio.set(k, rec); await put('audio', k, rec); if (!k.startsWith('clip|')) audioIndex[k] = Date.now(); }
+    phrases = d.phrases.map(p => ({id:String(p.id), text:String(p.text), clip:!!p.clip, take:+p.take || 0})); recent = (d.recent || []).map(String);
+    const c = d.cfg || {}; cfg = {...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || ''};
+    if ((d.voices || []).length) { voices = d.voices.map(v => ({id:String(v.id), name:String(v.name), shape:v.shape.map(Number), data:from64(v.data)})); cfg.local = String(c.local || voices[0].id); await put('kv', 'voices', voices); closeEngine(); startEngine().catch(() => {}); }
+    save('phrases', phrases); save('recent', recent); save('cfg', cfg); save('audioIndex', audioIndex);
+    applySize(); drawSetup(); drawRecent(); $('backupMsg').textContent = 'Loaded.';
+  } catch (e) { $('backupMsg').textContent = 'That file is not a copy from this app.'; }
+};
+
+/* ---------- start ---------- */
+(async function start(){
+  let loaded = {};
+  try {
+    for (const k of ['phrases','recent','cfg','audioIndex','draft','voices']) loaded[k] = await idb('kv', 'readonly', s => s.get(k));
+  } catch (e) { persistent = false; loaded = {}; } // never write defaults over buttons we failed to read
+  phrases = loaded.phrases || DEFAULTS.map(text => ({id:newId(), text}));
+  recent = loaded.recent || []; audioIndex = loaded.audioIndex || {}; cfg = {...cfg, ...(loaded.cfg || {})};
+  voices = loaded.voices || [];
+  if (loaded.draft && !$('box').value) $('box').value = loaded.draft;
+  if (persistent && !loaded.phrases) save('phrases', phrases);
+  applySize(); drawPhrases(); drawRecent(); idleNote();
+  for (const p of phrases) for (const k of [p.clip && 'clip|' + p.id, ...sources().map(src => keyFor(src, p.text))]) // keep button sounds ready to go
+    if (k) get('audio', k).then(r => r && mem.audio.set(k, r)).catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (synth) { synth.getVoices(); synth.addEventListener && synth.addEventListener('voiceschanged', () => { if (!$('setup').hidden) drawSysVoices(); }); }
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    try {
+      await navigator.serviceWorker.register('sw.js'); await limit(navigator.serviceWorker.ready, 8000);
+      // The voice maker runs much faster once the page is opened through the service worker, so reload once if nobody is using it yet.
+      if (!self.crossOriginIsolated && !sessionStorage.getItem('my-voice-reloaded') && $('speak').textContent === 'Speak' && !$('home').hidden && !$('box').value) { sessionStorage.setItem('my-voice-reloaded', '1'); location.reload(); return; }
+    } catch (e) {}
+  }
+  if (cfg.local && voices.length) {
+    if (starts() > 2) blocked(true);
+    if (blocked()) note('The voice maker kept closing the app, so it is off for now. Saved buttons still work.', true); // never get stuck in a crash loop
+    else { startEngine().then(() => prepare(true)).catch(() => {}); idleNote(); }
+  }
+})();
+</script>
+</body>
+</html>
