@@ -10,26 +10,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Voice">
-<meta name="theme-color" content="#0b47b5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12337a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#12337a">
 <script>try{document.documentElement.style.cssText=localStorage.getItem('my-voice-look')||''}catch(e){}</script>
 <style>
 /* Colors come from THEMES in the script. These are the starting ones, so the first moment on screen looks right too. */
 :root{
-  color-scheme:light; --band:#0b47b5; --band-ink:#ffffff; --bg:#eaf1fc; --card:#ffffff; --ink:#0c1b33; --soft:#4a5b78; --line:#bfd0ea; --fill:#dbe7f9;
-  --tile:#d2e2fb; --tile-ink:#0a2f6e; --go:#0b57d0; --go-ink:#ffffff; --stop:#b3261e; --stop-ink:#ffffff; --bronze:#e07a00; --bronze-fill:#ffecd1; --focus:#b45f00;
-  --round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --scale:1;
-}
-@media (prefers-color-scheme:dark){
-  :root{ color-scheme:dark; --band:#12337a; --bg:#0a111f; --card:#17233b; --ink:#eef3fc; --soft:#a9b8d3; --line:#314467; --fill:#22314f;
-    --tile:#1d3560; --tile-ink:#e2ecff; --go:#7db0ff; --go-ink:#04152f; --stop:#ff9a8c; --stop-ink:#33070a; --bronze:#ffb04a; --bronze-fill:#3b2a10; --focus:#ffd08a; }
+  color-scheme:dark; --band:#12337a; --band-ink:#ffffff; --bg:#0a111f; --card:#17233b; --ink:#eef3fc; --soft:#a9b8d3; --line:#314467; --fill:#22314f;
+  --tile:#1d3560; --tile-ink:#e2ecff; --go:#7db0ff; --go-ink:#04152f; --stop:#ff9a8c; --stop-ink:#33070a; --bronze:#ffb04a; --bronze-fill:#3b2a10; --focus:#ffd08a;
+  --round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --scale:1; --side:max(14px,env(safe-area-inset-left),env(safe-area-inset-right),calc(50vw - 21rem));
 }
 *{box-sizing:border-box}
 html{font-size:calc(17px * var(--scale));-webkit-text-size-adjust:100%}
-body{margin:0;position:relative;z-index:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--round);line-height:1.35;
+body{margin:0;position:relative;z-index:0;background:var(--bg);color:var(--ink);font-family:var(--round);line-height:1.35;
   -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
-body::before{content:"";position:absolute;inset:0 0 auto;height:calc(7.6rem + env(safe-area-inset-top));background:var(--band);z-index:-1}
-body.inSetup::before{height:calc(4.2rem + env(safe-area-inset-top))}
+body.inSetup{min-height:100vh}
+body.inSetup::before{content:"";position:absolute;inset:0 0 auto;height:calc(4.2rem + env(safe-area-inset-top));background:var(--band);z-index:-1}
 main{max-width:42rem;margin:0 auto;
   padding:max(.5rem,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(2.5rem + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -47,11 +42,29 @@ button:disabled{opacity:.45}
 #status.warn{color:var(--ink);background:var(--bronze-fill);border-radius:.8rem;padding:.5rem .75rem;font-weight:600}
 .round{width:2.9rem;height:2.9rem;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--band-ink);background:rgba(0,0,0,.24)}
 
+/* home: the top bar and the typing box stay put, and the rest scrolls between them */
+#home{position:fixed;inset:0;display:flex;flex-direction:column;max-width:none;margin:0;padding:0;overflow:hidden;z-index:0}
+#home .top{flex:none;margin:0;padding:max(.5rem,env(safe-area-inset-top)) var(--side) .5rem}
+#home.low .top{background:var(--band)}
+#home.high::before{content:"";position:absolute;inset:0 0 auto;height:calc(7.6rem + env(safe-area-inset-top));background:var(--band);z-index:-1}
+#home.tight .top{display:none}
+#scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--side)}
+#scroll::after{content:"";display:block;height:1.4rem}
+#home.high #scroll::after{height:calc(1.4rem + env(safe-area-inset-bottom))}
+
 /* typing card */
-#compose{background:var(--card);border:1.5px solid var(--line);border-radius:1.5rem;overflow:hidden}
-#compose:focus-within{border-color:var(--go)}
+#compose{flex:none;background:var(--card)}
+.high #compose{margin:0 var(--side);border:1.5px solid var(--line);border-radius:1.5rem;overflow:hidden}
+.high #compose:focus-within{border-color:var(--go)}
+.low #compose{display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.low.keys #compose{padding-bottom:0}
 #box{width:100%;resize:none;overflow:hidden;border:0;outline:0;background:transparent;padding:13px 17px 6px;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--typing,17px);line-height:1.35;display:block}
+.low #box{width:auto;margin:0 var(--side) .55rem;padding:8px 15px;border:1.5px solid var(--line);border-radius:1.3rem;background:var(--bg)}
+.low #box:focus{border-color:var(--go)}
+.low #string{order:-1;margin:-13px 0 -1px}
+.low .acts{padding:0 var(--side) .6rem}
+.low #speak{flex-basis:7.4rem;padding-inline:.4rem}
 #box::placeholder{color:var(--soft);opacity:1}
 #string{display:block;width:100%;height:26px;overflow:visible}
 #string path{fill:none;stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;transition:stroke .25s,stroke-width .25s}
@@ -67,8 +80,7 @@ button:disabled{opacity:.45}
 
 /* what he can tap */
 #home h2{font-size:1.05rem;margin:1.5rem .3rem .6rem;font-weight:700}
-#home .top + section:not(#compose) h2{margin-top:.2rem;color:var(--band-ink)}
-#home section + #compose{margin-top:1.5rem}
+#home section:first-child h2{margin-top:1.1rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .grid button{min-height:4.1rem;font-size:1.12rem;text-align:left;overflow-wrap:anywhere;background:var(--tile);color:var(--tile-ink);border:1.5px solid transparent;border-radius:1rem;padding:.7rem .95rem;line-height:1.25}
 .grid button.wide{grid-column:1/-1}
@@ -146,7 +158,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
 <symbol id="i-color" viewBox="0 0 24 24"><path d="M12 3.500c3.200 3.700 5.800 6.700 5.800 10.200a5.800 5.800 0 0 1-11.600 0C6.200 10.200 8.800 7.200 12 3.500z"/><path d="M9.300 14.200a2.800 2.800 0 0 0 2.700 2.700"/></symbol>
 <linearGradient id="heat" gradientUnits="userSpaceOnUse" x1="0" x2="400" y1="0" y2="0"><stop offset="0" stop-color="#7a22d6"/><stop offset=".4" stop-color="#e0317c"/><stop offset=".72" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffc21a"/></linearGradient>
 </defs></svg>
-<main id="home">
+<main id="home" class="high">
   <div class="top">
     <div id="status" role="status" aria-live="polite"></div>
     <button class="round" id="openSetup" aria-label="Setup"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button>
@@ -160,6 +172,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
       <button id="speak"><svg class="i talk" aria-hidden="true"><use href="#i-talk"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-stop"/></svg><span id="speakLabel">Speak</span></button>
     </div>
   </section>
+  <div id="scroll">
   <section id="phraseWrap">
     <h2>Tap to say</h2>
     <div class="grid" id="phrases"></div>
@@ -168,6 +181,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <h2>Said before</h2>
     <div class="list" id="recent"></div>
   </section>
+  </div>
 </main>
 
 <main id="setup" hidden>
@@ -256,7 +270,11 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
   </section>
 
   <section class="panel" id="pHome" data-title="Home screen" hidden>
-    <p>Move the parts into the order you like. The top one shows first.</p>
+    <div class="box" style="padding-top:.2rem">
+      <label for="boxAt">Typing box</label>
+      <select id="boxAt"><option value="bottom">At the bottom, like Messages</option><option value="top">At the top</option></select>
+    </div>
+    <p>Pick what shows first above or below it.</p>
     <div class="box" style="padding:.2rem 1rem"><div id="layoutList"></div></div>
   </section>
 
@@ -264,7 +282,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <div class="box">
       <div id="themes"></div>
       <label for="mode">Light or dark</label>
-      <select id="mode"><option value="auto">Match my phone</option><option value="light">Always light</option><option value="dark">Always dark</option></select>
+      <select id="mode"><option value="dark">Always dark</option><option value="light">Always light</option><option value="auto">Match my phone</option></select>
     </div>
   </section>
 
@@ -298,7 +316,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <input type="file" id="restoreFile" accept="application/json,.json" hidden>
     <p class="say" id="backupMsg" role="status" style="margin-top:.8rem"></p>
   </section>
-  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 28, 2026 (3)</p>
+  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 28, 2026 (4)</p>
 </main>
 
 <script>
@@ -391,15 +409,15 @@ function drawThemes(){
 
 /* ---------- state ---------- */
 let phrases = [], recent = [], audioIndex = {}, voices = [];
-let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1', speed:1, pause:'0.6', typing:'17', layout:['type','buttons','recent'], hide:[], color:'blue', mode:'auto'};
-const PARTS = {type:['Typing box','compose'], buttons:['Buttons','phraseWrap'], recent:['Said before','recentWrap']};
+let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1', speed:1, pause:'0.6', typing:'17', layout:['buttons','recent'], hide:[], color:'blue', mode:'dark', box:'bottom'};
+const PARTS = {buttons:['Buttons','phraseWrap'], recent:['Said before','recentWrap']};
 function cleanCfg(c){ // anything missing or odd goes back to normal
   const n = +c.speed; c.speed = n >= .7 && n <= 1.3 ? n : 1;
   c.pause = ['0','0.3','0.6','1.2'].includes(String(c.pause)) ? String(c.pause) : '0.6';
   c.typing = ['17','21','27'].includes(String(c.typing)) ? String(c.typing) : '17';
   const l = Array.isArray(c.layout) ? c.layout.filter((k, i, a) => PARTS[k] && a.indexOf(k) === i) : [];
   c.layout = [...l, ...Object.keys(PARTS).filter(k => !l.includes(k))];
-  if (!Object.hasOwn(THEMES, c.color)) c.color = 'blue'; if (!['auto','light','dark'].includes(c.mode)) c.mode = 'auto';
+  if (!Object.hasOwn(THEMES, c.color)) c.color = 'blue'; if (!['auto','light','dark'].includes(c.mode)) c.mode = 'dark'; if (c.box !== 'top') c.box = 'bottom';
   c.hide = Array.isArray(c.hide) ? c.hide.filter(k => k === 'buttons' || k === 'recent') : [];
   return c;
 }
@@ -808,30 +826,28 @@ function drawRecent(){
   }));
 }
 function applyLayout(){
-  const typing = document.activeElement === $('box');
-  for (const k of cfg.layout) $('home').append($(PARTS[k][1]));
+  const home = $('home'), low = cfg.box === 'bottom', typing = document.activeElement === $('box');
+  for (const k of cfg.layout) $('scroll').append($(PARTS[k][1]));
+  if (low !== home.classList.contains('low')) { home.classList.toggle('low', low); home.classList.toggle('high', !low); home.insertBefore($('compose'), low ? null : $('scroll')); }
   document.documentElement.style.setProperty('--typing', cfg.typing + 'px');
   drawPhrases(); drawRecent(); if (typing) $('box').focus(); fitBox();
 }
-/* The typing box grows with the text, like a messaging app, and stops where Speak would slide under the keyboard. */
-function fitBox(){
-  const b = $('box'), home = $('home'); if (home.hidden) return;
-  const v = window.visualViewport, seen = v ? v.height : innerHeight, typing = document.activeElement === b;
-  const keys = typing && innerHeight - seen > 120; home.classList.toggle('keys', keys);
-  const line = cfg.typing * 1.35, edges = 19, first = cfg.layout[0] === 'type';
-  const least = Math.round(line * 2 + edges), around = $('compose').offsetHeight - b.offsetHeight + (first ? $('compose').offsetTop : 8) + 10;
-  const most = Math.max(least, Math.floor(seen - around)), y = scrollY;
-  b.style.height = '0px'; const need = b.scrollHeight;
+function fitBox(ev){ // the box grows with his words, and the home screen always ends right above the keyboard
+  const b = $('box'), home = $('home'), list = $('scroll'); if (home.hidden) return;
+  const v = window.visualViewport, typing = document.activeElement === b, keys = !!v && typing && innerHeight - v.height > 120, st = home.style;
+  if (keys) { st.top = Math.max(0, v.offsetTop) + 'px'; st.bottom = 'auto'; st.height = v.height + 'px'; } else st.top = st.bottom = st.height = '';
+  home.classList.toggle('keys', keys); home.classList.toggle('tight', home.clientHeight < 340);
+  const cs = getComputedStyle(b), edge = b.offsetHeight - b.clientHeight, least = Math.ceil(cfg.typing * 1.35 * (cfg.box === 'bottom' ? 1 : 2) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + edge);
+  const most = Math.max(least, home.clientHeight - home.querySelector('.top').offsetHeight - ($('compose').offsetHeight - b.offsetHeight) - 14);
+  const y = list.scrollTop, x = b.scrollTop, atEnd = b.selectionEnd === b.value.length;
+  b.style.height = '0px'; const need = b.scrollHeight + edge;
   b.style.height = Math.min(most, Math.max(least, need)) + 'px'; b.style.overflowY = need > most ? 'auto' : 'hidden';
-  if (scrollY !== y) scrollTo(0, y);
-  if (keys) { // keep the box and Speak above the keyboard
-    const top = $('compose').getBoundingClientRect().top - v.offsetTop, low = $('speak').getBoundingClientRect().bottom - v.offsetTop;
-    if (top < 0 || low > seen) scrollBy(0, top - 8);
-  }
+  b.scrollTop = typing && atEnd && need > most && ev && ev.type === 'input' ? b.scrollHeight : x; list.scrollTop = y;
+  if (!keys && (scrollY || scrollX)) scrollTo(0, 0);
 }
-if (window.visualViewport) visualViewport.addEventListener('resize', fitBox);
+if (window.visualViewport) for (const e of ['resize','scroll']) visualViewport.addEventListener(e, fitBox);
 addEventListener('resize', fitBox);
-$('box').addEventListener('focus', () => setTimeout(fitBox, 350)); $('box').addEventListener('blur', () => setTimeout(fitBox, 350));
+for (const e of ['focus','blur']) $('box').addEventListener(e, () => { for (const ms of [0, 120, 350, 700]) setTimeout(fitBox, ms); });
 $('box').addEventListener('input', fitBox);
 let draftTimer;
 $('box').addEventListener('input', () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => save('draft', $('box').value), 300); });
@@ -857,7 +873,7 @@ $('back').onclick = () => openPanel();
 function drawMenu(){
   const v = voices.find(x => x.id === cfg.local), n = phrases.filter(p => p.text.trim()).length;
   $('pVoiceNow').textContent = connected() ? 'ElevenLabs: ' + (cfg.voiceName || 'my voice') : v ? v.name : 'Not set up yet';
-  $('pButtonsNow').textContent = n + (n === 1 ? ' button' : ' buttons'); $('pHomeNow').textContent = PARTS[cfg.layout[0]][0] + ' first'; $('pColorNow').textContent = THEMES[cfg.color].name + {auto:'', light:', always light', dark:', always dark'}[cfg.mode];
+  $('pButtonsNow').textContent = n + (n === 1 ? ' button' : ' buttons'); $('pHomeNow').textContent = 'Typing box at the ' + cfg.box; $('pColorNow').textContent = THEMES[cfg.color].name + {auto:', matches my phone', light:', light', dark:', dark'}[cfg.mode];
   $('pTextNow').textContent = $('typing').selectedOptions[0].textContent.split(',')[0] + ' typing, ' + $('size').selectedOptions[0].textContent.toLowerCase() + ' buttons';
   $('pBackupNow').textContent = 'Speaks if yours can’t'; $('pCopyNow').textContent = 'Save it, or move to another phone';
 }
@@ -871,7 +887,7 @@ function drawSetup(){
   $('nosave').hidden = persistent;
   $('voiceOff').hidden = connected(); $('voiceOn').hidden = !connected();
   $('voiceName').textContent = cfg.voiceName || 'my voice'; $('model').value = cfg.model; $('prepRow').hidden = !own(); drawLocal();
-  $('rate').value = cfg.rate; $('size').value = cfg.size; $('typing').value = cfg.typing; $('speedRow').hidden = !own(); drawSpeed(); drawLayout();
+  $('rate').value = cfg.rate; $('size').value = cfg.size; $('typing').value = cfg.typing; $('speedRow').hidden = !own(); drawSpeed(); $('boxAt').value = cfg.box; drawLayout();
   $('pause').value = cfg.pause; drawSysVoices(); drawEditor(); drawThemes(); drawMenu();
 }
 function drawSysVoices(){
@@ -1057,12 +1073,13 @@ function drawLayout(){
   $('layoutList').replaceChildren(...cfg.layout.map((k, i) => {
     const d = document.createElement('div'), row = document.createElement('div'), n = document.createElement('span'); d.className = 'item'; row.className = 'row'; n.className = 'name'; n.textContent = PARTS[k][0]; row.append(n);
     const add = (label, aria, fn, cls, off) => { const b = document.createElement('button'); b.append(cls ? icon(label) : label); b.setAttribute('aria-label', aria); b.className = cls || ''; b.disabled = !!off; b.onclick = () => { fn(); save('cfg', cfg); drawLayout(); }; b.style.flex = cls ? '' : '0 0 auto'; row.append(b); };
-    if (k !== 'type') { const off = cfg.hide.includes(k); add(off ? 'Show' : 'Hide', (off ? 'Show ' : 'Hide ') + PARTS[k][0], () => { cfg.hide = off ? cfg.hide.filter(x => x !== k) : [...cfg.hide, k]; }); if (off) n.textContent += ' (hidden)'; }
+    { const off = cfg.hide.includes(k); add(off ? 'Show' : 'Hide', (off ? 'Show ' : 'Hide ') + PARTS[k][0], () => { cfg.hide = off ? cfg.hide.filter(x => x !== k) : [...cfg.hide, k]; }); if (off) n.textContent += ' (hidden)'; }
     const go = by => () => { const l = cfg.layout; [l[i], l[i + by]] = [l[i + by], l[i]]; };
     add('up', 'Move ' + PARTS[k][0] + ' up', go(-1), 'arrow', i === 0); add('down', 'Move ' + PARTS[k][0] + ' down', go(1), 'arrow', i === cfg.layout.length - 1);
     d.append(row); return d;
   }));
 }
+$('boxAt').onchange = () => { cfg.box = $('boxAt').value; save('cfg', cfg); drawMenu(); };
 $('mode').onchange = () => { cfg.mode = $('mode').value; save('cfg', cfg); applyColor(); drawThemes(); drawMenu(); };
 $('size').onchange = () => { cfg.size = $('size').value; applySize(); save('cfg', cfg); };
 function applySize(){ applyColor(); document.documentElement.style.setProperty('--scale', cfg.size); }
@@ -1092,7 +1109,7 @@ $('restoreFile').onchange = async () => {
     if (!confirm('Replace the buttons on this phone with the ones in the copy?')) return;
     for (const [k, r] of Object.entries(d.audio || {})) { const rec = {buf:from64(r.data), type:r.type}; mem.audio.set(k, rec); await put('audio', k, rec); if (!k.startsWith('clip|')) audioIndex[k] = Date.now(); }
     phrases = d.phrases.map(p => ({id:String(p.id), text:String(p.text), clip:!!p.clip, take:+p.take || 0})); recent = (d.recent || []).map(String);
-    const c = d.cfg || {}; cfg = cleanCfg({...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || '', speed:c.speed, pause:c.pause, typing:c.typing, layout:c.layout, hide:c.hide, color:c.color, mode:c.mode});
+    const c = d.cfg || {}; cfg = cleanCfg({...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || '', speed:c.speed, pause:c.pause, typing:c.typing, layout:c.layout, hide:c.hide, color:c.color, mode:c.mode, box:c.box});
     if ((d.voices || []).length) { voices = d.voices.map(v => ({id:String(v.id), name:String(v.name), shape:v.shape.map(Number), data:from64(v.data)})); cfg.local = String(c.local || voices[0].id); await put('kv', 'voices', voices); closeEngine(); startEngine().catch(() => {}); }
     save('phrases', phrases); save('recent', recent); save('cfg', cfg); save('audioIndex', audioIndex);
     applySize(); drawSetup(); $('backupMsg').textContent = 'Loaded.';
