@@ -46,6 +46,7 @@ PART 2. PUT IT ON THE PHONE
 2. Open it from the new icon. Do all the setup from the icon, not the browser tab.
    On iPhone the two keep separate storage.
 3. Turn the volume up, type something and tap Speak. This is the phone's own voice.
+   No sound on an iPhone? Turn off Silent Mode. It can mute the phone's own voice.
 
 PART 3. ADD HIS VOICE
 
@@ -82,6 +83,7 @@ MAKING IT HIS OWN
 - How fast he talks, and the pause before talking: Setup > My voice.
   If the first word gets cut off on a Bluetooth speaker, choose the Long pause.
 - What shows first on the home screen: Setup > Home screen.
+- Colors, and light or dark: Setup > Colors.
 - Size of the typing and the buttons: Setup > Text size.
 
 UPDATES

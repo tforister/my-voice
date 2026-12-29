@@ -10,23 +10,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Voice">
-<meta name="theme-color" content="#f2f5f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f161b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b47b5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12337a" media="(prefers-color-scheme: dark)">
+<script>try{document.documentElement.style.cssText=localStorage.getItem('my-voice-look')||''}catch(e){}</script>
 <style>
-/* Paper, spruce and bronze: a quiet page, one green action, and a bronze guitar string that moves when he talks. */
+/* Colors come from THEMES in the script. These are the starting ones, so the first moment on screen looks right too. */
 :root{
-  --bg:#f2f5f6; --card:#ffffff; --ink:#15202b; --soft:#53626f; --line:#d3dbe0; --fill:#e8edf0;
-  --go:#0b5c4c; --go-ink:#ffffff; --stop:#b3261e; --stop-ink:#ffffff; --bronze:#a8641a; --bronze-fill:#fbf0e2; --focus:#1a63c9;
+  color-scheme:light; --band:#0b47b5; --band-ink:#ffffff; --bg:#eaf1fc; --card:#ffffff; --ink:#0c1b33; --soft:#4a5b78; --line:#bfd0ea; --fill:#dbe7f9;
+  --tile:#d2e2fb; --tile-ink:#0a2f6e; --go:#0b57d0; --go-ink:#ffffff; --stop:#b3261e; --stop-ink:#ffffff; --bronze:#e07a00; --bronze-fill:#ffecd1; --focus:#b45f00;
   --round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --scale:1;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#0f161b; --card:#1a242b; --ink:#eef3f5; --soft:#a3b4be; --line:#31404a; --fill:#26333c;
-    --go:#74d6bb; --go-ink:#06231c; --stop:#ff9a8c; --stop-ink:#33070a; --bronze:#e6ac63; --bronze-fill:#33291c; --focus:#8bb8ff; }
+  :root{ color-scheme:dark; --band:#12337a; --bg:#0a111f; --card:#17233b; --ink:#eef3fc; --soft:#a9b8d3; --line:#314467; --fill:#22314f;
+    --tile:#1d3560; --tile-ink:#e2ecff; --go:#7db0ff; --go-ink:#04152f; --stop:#ff9a8c; --stop-ink:#33070a; --bronze:#ffb04a; --bronze-fill:#3b2a10; --focus:#ffd08a; }
 }
 *{box-sizing:border-box}
 html{font-size:calc(17px * var(--scale));-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--round);line-height:1.35;
+body{margin:0;position:relative;z-index:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--round);line-height:1.35;
   -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:absolute;inset:0 0 auto;height:calc(7.6rem + env(safe-area-inset-top));background:var(--band);z-index:-1}
+body.inSetup::before{height:calc(4.2rem + env(safe-area-inset-top))}
 main{max-width:42rem;margin:0 auto;
   padding:max(.5rem,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(2.5rem + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -40,9 +43,9 @@ button:disabled{opacity:.45}
 
 /* top bar */
 .top{display:flex;align-items:center;gap:.6rem;min-height:2.9rem;margin-bottom:.5rem}
-#status{flex:1;color:var(--soft);font-size:.86rem;font-weight:500;padding-left:.25rem}
+#status{flex:1;color:var(--band-ink);font-size:.86rem;font-weight:500;padding-left:.25rem}
 #status.warn{color:var(--ink);background:var(--bronze-fill);border-radius:.8rem;padding:.5rem .75rem;font-weight:600}
-.round{width:2.9rem;height:2.9rem;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--soft)}
+.round{width:2.9rem;height:2.9rem;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--band-ink);background:rgba(0,0,0,.24)}
 
 /* typing card */
 #compose{background:var(--card);border:1.5px solid var(--line);border-radius:1.5rem;overflow:hidden}
@@ -52,7 +55,7 @@ button:disabled{opacity:.45}
 #box::placeholder{color:var(--soft);opacity:1}
 #string{display:block;width:100%;height:26px;overflow:visible}
 #string path{fill:none;stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;transition:stroke .25s,stroke-width .25s}
-#string.on path{stroke:var(--bronze);stroke-width:3}
+#string.on path{stroke:var(--string,var(--bronze));stroke-width:3}
 .acts{display:flex;flex-wrap:wrap;gap:.5rem;padding:.1rem .7rem .7rem}
 .acts .small{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;width:3.9rem;padding:.3rem 0;font-size:.74rem;background:transparent;color:var(--soft)}
 #speak{flex:1 1 9.5rem;display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3.6rem;border-radius:1.8rem;font-size:1.4rem;font-weight:700;background:var(--go);color:var(--go-ink)}
@@ -64,19 +67,20 @@ button:disabled{opacity:.45}
 
 /* what he can tap */
 #home h2{font-size:1.05rem;margin:1.5rem .3rem .6rem;font-weight:700}
-#home .top + section:not(#compose) h2{margin-top:.2rem}
+#home .top + section:not(#compose) h2{margin-top:.2rem;color:var(--band-ink)}
 #home section + #compose{margin-top:1.5rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.grid button{min-height:4.1rem;font-size:1.12rem;text-align:left;overflow-wrap:anywhere;background:var(--card);border:1.5px solid var(--line);border-radius:1rem;padding:.7rem .95rem;line-height:1.25}
+.grid button{min-height:4.1rem;font-size:1.12rem;text-align:left;overflow-wrap:anywhere;background:var(--tile);color:var(--tile-ink);border:1.5px solid transparent;border-radius:1rem;padding:.7rem .95rem;line-height:1.25}
 .grid button.wide{grid-column:1/-1}
 .grid button span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.grid button.on,.list button.on{border-color:var(--bronze);background:var(--bronze-fill);box-shadow:inset 0 0 0 1.5px var(--bronze)}
+.grid button.on,.list button.on{border-color:var(--bronze);background:var(--bronze-fill);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--bronze)}
 .list{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem}
-.list button{max-width:88%;text-align:left;overflow-wrap:anywhere;font-weight:500;border:1.5px solid transparent;background:var(--fill);border-radius:1.25rem 1.25rem .35rem 1.25rem;padding:.55rem .95rem}
+.list button{max-width:88%;text-align:left;overflow-wrap:anywhere;font-weight:500;border:1.5px solid transparent;background:var(--go);color:var(--go-ink);border-radius:1.25rem 1.25rem .35rem 1.25rem;padding:.55rem .95rem}
 .list button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 /* setup */
-#setup .top strong{flex:1;font-size:1.35rem;font-weight:700;padding-left:.25rem}
+#setup .top{margin-bottom:1.3rem}
+#setup .top strong{flex:1;color:var(--band-ink);font-size:1.35rem;font-weight:700;padding-left:.25rem}
 #menu{background:var(--card);border:1.5px solid var(--line);border-radius:1.3rem;overflow:hidden}
 #menu button{display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;background:transparent;border-radius:0;padding:.75rem 1rem;min-height:4.1rem}
 #menu button + button{border-top:1.5px solid var(--line)}
@@ -97,6 +101,11 @@ progress{width:100%;height:1rem;accent-color:var(--go)}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 .row button{flex:1 1 9rem}
 .main{background:var(--go);color:var(--go-ink);font-weight:700}
+#closeSetup{background:var(--card);color:var(--ink)}
+#themes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding-top:.6rem}
+#themes button{padding:.55rem;background:var(--bg);border:1.5px solid var(--line);text-align:left;font-size:.95rem}
+#themes button[aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 1.5px var(--go)}
+#themes svg{display:block;width:100%;border-radius:.55rem;margin-bottom:.45rem}
 .ends{display:flex;justify-content:space-between;color:var(--soft);font-size:.8rem}
 .item{border-top:1.5px solid var(--line);padding:.8rem 0}
 .item:first-child{border-top:0}
@@ -134,6 +143,8 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
 <symbol id="i-text" viewBox="0 0 24 24"><path d="M3.5 18L8.5 6l5 12M5.3 14h6.4M15.5 18l3-7.5 3 7.5M16.6 15.5h3.8"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="2.5"/><path d="M8 18h2M17.5 9a4.5 4.5 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5l4.500 4.500 4.500-4.500M4.500 16.500v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="i-color" viewBox="0 0 24 24"><path d="M12 3.500c3.200 3.700 5.800 6.700 5.800 10.200a5.800 5.800 0 0 1-11.600 0C6.200 10.200 8.800 7.200 12 3.500z"/><path d="M9.300 14.200a2.800 2.800 0 0 0 2.700 2.700"/></symbol>
+<linearGradient id="heat" gradientUnits="userSpaceOnUse" x1="0" x2="400" y1="0" y2="0"><stop offset="0" stop-color="#7a22d6"/><stop offset=".4" stop-color="#e0317c"/><stop offset=".72" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffc21a"/></linearGradient>
 </defs></svg>
 <main id="home">
   <div class="top">
@@ -172,6 +183,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <button data-go="pVoice"><svg class="i" aria-hidden="true"><use href="#i-voice"/></svg><span>My voice<small id="pVoiceNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button data-go="pButtons"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span>Buttons<small id="pButtonsNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button data-go="pHome"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home screen<small id="pHomeNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button data-go="pColor"><svg class="i" aria-hidden="true"><use href="#i-color"/></svg><span>Colors<small id="pColorNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button data-go="pText"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg><span>Text size<small id="pTextNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button data-go="pBackup"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>Backup voice<small id="pBackupNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button data-go="pCopy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Safety copy<small id="pCopyNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -248,6 +260,14 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <div class="box" style="padding:.2rem 1rem"><div id="layoutList"></div></div>
   </section>
 
+  <section class="panel" id="pColor" data-title="Colors" hidden>
+    <div class="box">
+      <div id="themes"></div>
+      <label for="mode">Light or dark</label>
+      <select id="mode"><option value="auto">Match my phone</option><option value="light">Always light</option><option value="dark">Always dark</option></select>
+    </div>
+  </section>
+
   <section class="panel" id="pText" data-title="Text size" hidden>
     <div class="box">
     <label for="typing">Typing box</label>
@@ -262,7 +282,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
   </section>
 
   <section class="panel" id="pBackup" data-title="Backup voice" hidden>
-    <p>The phone’s built-in voice. It speaks when your own voice is not set up or cannot be reached.</p>
+    <p>The phone’s built-in voice. It speaks when your own voice is not set up or cannot be reached. On an iPhone, Silent Mode can mute it. Your own voice still plays.</p>
     <div class="box">
     <label for="sysVoice">Voice</label>
     <select id="sysVoice"></select>
@@ -278,7 +298,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <input type="file" id="restoreFile" accept="application/json,.json" hidden>
     <p class="say" id="backupMsg" role="status" style="margin-top:.8rem"></p>
   </section>
-  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 28, 2026 (2)</p>
+  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 28, 2026 (3)</p>
 </main>
 
 <script>
@@ -329,9 +349,49 @@ async function put(store, k, v){
 }
 async function del(store, k){ mem[store].delete(k); if (persistent) await idb(store, 'readwrite', s => s.delete(k)); }
 
+/* ---------- colors: each has a light and a dark side ---------- */
+const TV = ['band','bg','card','ink','soft','line','fill','tile','tile-ink','go','go-ink','stop','stop-ink','bronze','bronze-fill','focus','string'];
+const THEMES = {
+  blue:{name:'Blue',
+    light:'#0b47b5|#eaf1fc|#ffffff|#0c1b33|#4a5b78|#bfd0ea|#dbe7f9|#d2e2fb|#0a2f6e|#0b57d0|#ffffff|#b3261e|#ffffff|#e07a00|#ffecd1|#b45f00|',
+    dark:'#12337a|#0a111f|#17233b|#eef3fc|#a9b8d3|#314467|#22314f|#1d3560|#e2ecff|#7db0ff|#04152f|#ff9a8c|#33070a|#ffb04a|#3b2a10|#ffd08a|'},
+  sunburst:{name:'Sunburst',
+    light:'linear-gradient(100deg,#2b0d05 0%,#7a260b 58%,#bf4f0c 82%,#f2a52e 100%)|#fff4dc|#ffffff|#2a1207|#6d4a35|#ecd0a0|#fbe6bd|#ffdc97|#4d2005|#8a3208|#ffffff|#b3121f|#ffffff|#d97a00|#ffe9bf|#1f5fa8|',
+    dark:'linear-gradient(100deg,#1c0803 0%,#5c1b07 58%,#9c3f0a 82%,#d98a1c 100%)|#160b06|#2a1810|#fff1de|#d3b195|#573622|#3b2317|#57300f|#ffe6bf|#ffb648|#2b1400|#ff9a8c|#33070a|#ffd05e|#4a3208|#9cc8ff|'},
+  infrared:{name:'Infrared',
+    light:'linear-gradient(100deg,#16063f 0%,#5a1391 45%,#b0226e 76%,#ff8a1f 100%)|#f6effd|#ffffff|#1e0a35|#5f4a78|#dac6ee|#ecdff9|#e6d2fb|#3f0f73|#6a1bb3|#ffffff|#b3261e|#ffffff|#e0317c|#ffe1ee|#b04a00|url(#heat)',
+    dark:'linear-gradient(100deg,#0d0329 0%,#430c70 45%,#8f1859 76%,#e0701a 100%)|#100619|#211033|#f8eeff|#c5aedb|#472a66|#311a4a|#411a68|#f5e6ff|#ff9c3a|#2b1000|#ff9a9a|#33070a|#ff5fa0|#4a1231|#ffd08a|url(#heat)'},
+  green:{name:'Green',
+    light:'#0a5238|#e8f4ec|#ffffff|#0c2219|#456154|#b9d8c5|#d6ebde|#c6e6d2|#0a3f29|#0a6b46|#ffffff|#b3261e|#ffffff|#c96f00|#ffecd1|#1a63c9|',
+    dark:'#0d4631|#08140e|#142a1f|#ebf7f0|#a4c4b3|#2a4b3a|#1d3a2b|#1a4932|#dcf7e7|#6fdca6|#04241a|#ff9a8c|#33070a|#ffb95a|#3b2a10|#8bb8ff|'},
+  plain:{name:'Black and white',
+    light:'#000000|#ffffff|#ffffff|#000000|#3d3d3d|#8c8c8c|#e6e6e6|#e6e6e6|#000000|#000000|#ffffff|#b00012|#ffffff|#000000|#ffe95c|#0050d0|',
+    dark:'#1f1f1f|#000000|#141414|#ffffff|#cfcfcf|#7a7a7a|#2e2e2e|#2e2e2e|#ffffff|#ffffff|#000000|#ff9a8c|#33070a|#ffffff|#5c5200|#8bb8ff|'}
+};
+const darkNow = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : {matches:false};
+const isDark = () => cfg.mode === 'dark' || (cfg.mode === 'auto' && darkNow.matches);
+function applyColor(){
+  const side = isDark() ? 'dark' : 'light', v = THEMES[cfg.color][side].split('|'), st = document.documentElement.style;
+  TV.forEach((k, i) => v[i] ? st.setProperty('--' + k, v[i]) : st.removeProperty('--' + k)); st.setProperty('--band-ink', '#ffffff'); st.colorScheme = side;
+  const top = (v[0].match(/#\w{6}/) || [v[1]])[0]; document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = top; });
+  try { localStorage.setItem('my-voice-look', st.cssText); } catch (e) {}
+}
+if (darkNow.addEventListener) darkNow.addEventListener('change', () => { applyColor(); if (!$('setup').hidden) drawThemes(); });
+function drawThemes(){
+  $('mode').value = cfg.mode;
+  $('themes').replaceChildren(...Object.entries(THEMES).map(([id, t]) => {
+    const v = t[isDark() ? 'dark' : 'light'].split('|'), stops = v[0].match(/#\w{6} \d+%/g), b = document.createElement('button');
+    b.innerHTML = `<svg viewBox="0 0 120 62" aria-hidden="true"><defs><linearGradient id="t-${id}">${(stops || [v[0] + ' 0%']).map(x => { const [c, o] = x.split(' '); return `<stop offset="${o}" stop-color="${c}"/>`; }).join('')}</linearGradient></defs>`
+      + `<rect width="120" height="62" fill="${v[1]}"/><rect width="120" height="17" fill="url(#t-${id})"/><rect x="7" y="8" width="106" height="26" rx="6" fill="${v[2]}"/><rect x="70" y="18" width="38" height="12" rx="6" fill="${v[9]}"/><path d="M12 24q12-8 24 0t24 0" fill="none" stroke="${v[13]}" stroke-width="2"/><rect x="7" y="39" width="51" height="17" rx="4" fill="${v[7]}"/><rect x="62" y="39" width="51" height="17" rx="4" fill="${v[7]}"/></svg>`;
+    b.append(t.name); b.setAttribute('aria-pressed', cfg.color === id);
+    b.onclick = () => { cfg.color = id; save('cfg', cfg); applyColor(); drawThemes(); drawMenu(); };
+    return b;
+  }));
+}
+
 /* ---------- state ---------- */
 let phrases = [], recent = [], audioIndex = {}, voices = [];
-let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1', speed:1, pause:'0.6', typing:'17', layout:['type','buttons','recent'], hide:[]};
+let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1', speed:1, pause:'0.6', typing:'17', layout:['type','buttons','recent'], hide:[], color:'blue', mode:'auto'};
 const PARTS = {type:['Typing box','compose'], buttons:['Buttons','phraseWrap'], recent:['Said before','recentWrap']};
 function cleanCfg(c){ // anything missing or odd goes back to normal
   const n = +c.speed; c.speed = n >= .7 && n <= 1.3 ? n : 1;
@@ -339,6 +399,7 @@ function cleanCfg(c){ // anything missing or odd goes back to normal
   c.typing = ['17','21','27'].includes(String(c.typing)) ? String(c.typing) : '17';
   const l = Array.isArray(c.layout) ? c.layout.filter((k, i, a) => PARTS[k] && a.indexOf(k) === i) : [];
   c.layout = [...l, ...Object.keys(PARTS).filter(k => !l.includes(k))];
+  if (!Object.hasOwn(THEMES, c.color)) c.color = 'blue'; if (!['auto','light','dark'].includes(c.mode)) c.mode = 'auto';
   c.hide = Array.isArray(c.hide) ? c.hide.filter(k => k === 'buttons' || k === 'recent') : [];
   return c;
 }
@@ -353,22 +414,25 @@ const pinnedKeys = () => new Set(sources().flatMap(src => phrases.map(p => keyFo
 
 function note(msg, warn){ $('status').textContent = msg; $('status').className = warn ? 'warn' : ''; }
 function idleNote(){
-  if (!own()) return note('Speaking in: phone voice');
+  if (!own()) return note('Speaking in: phone voice.' + SILENT);
   note(!connected() && engState === 'loading' ? 'Getting my voice ready. Saved buttons work now.' : 'Speaking in: my voice');
 }
 
 /* ---------- playing sound ---------- */
+const SILENT = /iPhone|iPad|iPod/.test(navigator.userAgent) ? ' No sound? Turn off Silent Mode.' : ''; // iPhones can mute their own voice in Silent Mode, but not his
 const player = new Audio(); player.preload = 'auto'; player.setAttribute('playsinline', '');
 const synth = window.speechSynthesis || null;
 let run = 0, url = null, synthPrimed = false, stopPlaying = null, activeBtn = null;
 
 const hiss = (a, from, to) => { for (let i = from; i < to; i++) a[i] = (Math.random() - .5) * 1e-4; }; // far too quiet to hear, but it keeps speakers awake
+const dataUrl = (buf, type) => { const b = new Uint8Array(buf); let x = ''; for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192)); return 'data:' + type + ';base64,' + btoa(x); };
 let hushUrl = '';
-function unlock(){ // must run directly inside a tap: starts a silent sound, so the speaker is awake before the first word
+function unlock(ready){ // must run directly inside a tap: starts a silent sound, so the speaker is awake before the first word
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  if (!hushUrl) { const a = new Float32Array(16000); hiss(a, 0, a.length); hushUrl = URL.createObjectURL(new Blob([wav(a, 16000).buf], {type:'audio/wav'})); }
+  if (!hushUrl) { const a = new Float32Array(16000); hiss(a, 0, a.length); hushUrl = dataUrl(wav(a, 16000).buf, 'audio/wav'); }
   player.loop = true; player.defaultPlaybackRate = player.playbackRate = 1; player.src = hushUrl; const p = player.play(); if (p) p.catch(() => {});
-  if (synth && !synthPrimed) { synthPrimed = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) {} }
+  // Waking the phone's own voice can interrupt the speaker on an iPhone, so leave it alone when his words are already saved.
+  if (synth && !synthPrimed && !ready) { synthPrimed = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) {} }
 }
 function hushOff(){ if (player.loop) { player.loop = false; player.pause(); } }
 async function toPcm(rec){ // plain samples, whatever the file type
@@ -390,7 +454,7 @@ async function toPcm(rec){ // plain samples, whatever the file type
   const pcm = new Float32Array(a.length); for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < d.length; i++) pcm[i] += d[i] / a.numberOfChannels; }
   return {pcm, rate:a.sampleRate};
 }
-let loud = null; // how loud each moment is, for the string
+let loud = null, moving = false; // how loud each moment is, for the string; moving: talking, but the loudness is not known
 async function withLead(rec, lead){
   const {pcm, rate} = await limit(toPcm(rec), 4000), head = Math.round(rate * lead), tail = Math.round(rate * .25), a = new Float32Array(head + pcm.length + tail);
   hiss(a, 0, head); a.set(pcm, head); hiss(a, head + pcm.length, a.length);
@@ -405,9 +469,14 @@ async function playBuffer(rec, me, o = {}){
   if (me !== run) return;
   await new Promise((ok, no) => {
     const old = url; url = URL.createObjectURL(new Blob([ready.buf], {type: ready.type || 'audio/mpeg'}));
-    const done = f => { player.onended = player.onerror = null; stopPlaying = null; loud = null; f(); };
+    let again = false, at = -1, still = 0, watch = 0;
+    const done = f => { clearInterval(watch); player.onended = player.onerror = null; stopPlaying = null; loud = null; moving = false; f(); };
+    const go = () => { const p = player.play(); if (p) p.catch(e => { if (me === run && stopPlaying && e.name !== 'AbortError' && e.name !== 'NotSupportedError') done(() => no(e)); }); };
     player.onended = () => done(ok);
-    player.onerror = () => done(() => no(new Error('cannot play')));
+    player.onerror = () => { // some browsers refuse the first way of handing over a sound, so try a second way
+      if (again || me !== run) return done(() => no(new Error('cannot play')));
+      again = true; player.src = dataUrl(ready.buf, ready.type || 'audio/mpeg'); player.defaultPlaybackRate = player.playbackRate = o.recorded ? 1 : cfg.speed; go();
+    };
     stopPlaying = () => done(ok);
     const loaded = new Promise(go => { player.addEventListener('canplaythrough', go, {once:true}); setTimeout(go, 700); }); // fully loaded, or as good as
     player.loop = false; player.src = url; player.load(); if (old) URL.revokeObjectURL(old);
@@ -415,7 +484,10 @@ async function playBuffer(rec, me, o = {}){
     player.defaultPlaybackRate = player.playbackRate = o.recorded ? 1 : cfg.speed; player.dataset.own = o.recorded ? '' : '1';
     loaded.then(() => {
       if (me !== run || !stopPlaying) return;
-      loud = env; const p = player.play(); if (p) p.catch(e => { if (me === run) done(() => no(e)); });
+      loud = env; moving = !env; if (!again) go();
+      watch = setInterval(() => { // if the sound is not moving, nudge it, then let the next voice step in
+        if (player.currentTime !== at) { at = player.currentTime; still = 0; } else if (++still === 6) go(); else if (still >= 16) { player.pause(); done(() => no(new Error('stuck'))); }
+      }, 250);
     });
   });
 }
@@ -425,7 +497,7 @@ let sway = 0, swinging = false;
 function swing(){
   if (swinging) return; swinging = true;
   const step = t => {
-    const on = $('speak').classList.contains('busy'), here = loud ? loud[Math.floor(player.currentTime / .04)] || 0 : on ? .16 + .06 * Math.sin(t / 260) : 0;
+    const on = $('speak').classList.contains('busy'), here = loud ? loud[Math.floor(player.currentTime / .04)] || 0 : moving ? .3 + .2 * Math.sin(t / 130) : 0;
     $('string').classList.toggle('on', on); sway += (here - sway) * (here > sway ? .45 : .12);
     if (calm && calm.matches) sway = 0;
     let d = 'M0 13'; const a = 11 * Math.min(1, sway), w = t / 1000 * 6.283;
@@ -461,7 +533,7 @@ function speakSystem(text, me){
     if (me !== run) return ok();
     const v = chosenSysVoice(), parts = sentences(text);
     let i = 0, over = false;
-    const end = f => { if (!over) { over = true; stopPlaying = null; clearInterval(tick); f(); } };
+    const end = f => { if (!over) { over = true; moving = false; stopPlaying = null; clearInterval(tick); f(); } };
     stopPlaying = () => { end(ok); synth.cancel(); };
     let began = false, lastSign = Date.now();
     const tick = setInterval(() => { // some phones never report start or end
@@ -474,7 +546,7 @@ function speakSystem(text, me){
       const u = speakSystem.current = new SpeechSynthesisUtterance(parts[i++]);
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
       u.rate = cfg.rate; u.volume = 1;
-      u.onstart = () => { began = true; lastSign = Date.now(); };
+      u.onstart = () => { began = moving = true; lastSign = Date.now(); };
       u.onend = () => { lastSign = Date.now(); next(); };
       u.onerror = e => { if (/interrupted|canceled/.test(e.error)) return; end(() => no(new Error(e.error || 'no voice'))); };
       synth.speak(u);
@@ -657,7 +729,7 @@ function stopAll(){ run++; if (talk) talk.on = false; talk = null; if (jobKind =
 async function say(text, opts = {}){
   text = text.trim();
   if (!text) { $('box').focus(); return; }
-  stopAll(); unlock();
+  stopAll(); unlock(!opts.systemOnly && sources().some(src => mem.audio.has(keyFor(src, text))));
   const me = run;
   if (opts.btn) { activeBtn = opts.btn; activeBtn.classList.add('on'); }
   setBusy(true); idleNote();
@@ -698,17 +770,17 @@ async function say(text, opts = {}){
           if (me !== run) return;
           if (!rest) return finish(me, text, opts, '');
           reason = slow ? 'This one takes a while to make.' : 'My voice is not ready.';
-          setBusy(true); note(reason + ' Using the phone voice.', true);
+          setBusy(true); note(reason + ' Using the phone voice.' + SILENT, true);
           await speakSystem(rest, me);
-          return finish(me, text, opts, reason + ' Used the phone voice.');
+          return finish(me, text, opts, reason + ' Used the phone voice.' + SILENT);
         }
       }
     }
     if (me !== run) return;
     setBusy(true);
-    if (reason) note(reason + ' Using the phone voice.', true);
+    if (reason) note(reason + ' Using the phone voice.' + SILENT, true);
     await speakSystem(text, me);
-    finish(me, text, opts, reason ? reason + ' Used the phone voice.' : '');
+    finish(me, text, opts, reason ? reason + ' Used the phone voice.' + SILENT : '');
   } catch (e) {
     if (me === run) { setBusy(false); note('No sound came out. Turn the volume up and tap Speak again.', true); }
   }
@@ -785,14 +857,14 @@ $('back').onclick = () => openPanel();
 function drawMenu(){
   const v = voices.find(x => x.id === cfg.local), n = phrases.filter(p => p.text.trim()).length;
   $('pVoiceNow').textContent = connected() ? 'ElevenLabs: ' + (cfg.voiceName || 'my voice') : v ? v.name : 'Not set up yet';
-  $('pButtonsNow').textContent = n + (n === 1 ? ' button' : ' buttons'); $('pHomeNow').textContent = PARTS[cfg.layout[0]][0] + ' first';
+  $('pButtonsNow').textContent = n + (n === 1 ? ' button' : ' buttons'); $('pHomeNow').textContent = PARTS[cfg.layout[0]][0] + ' first'; $('pColorNow').textContent = THEMES[cfg.color].name + {auto:'', light:', always light', dark:', always dark'}[cfg.mode];
   $('pTextNow').textContent = $('typing').selectedOptions[0].textContent.split(',')[0] + ' typing, ' + $('size').selectedOptions[0].textContent.toLowerCase() + ' buttons';
   $('pBackupNow').textContent = 'Speaks if yours can’t'; $('pCopyNow').textContent = 'Save it, or move to another phone';
 }
-$('openSetup').onclick = () => { openPanel(); drawSetup(); $('home').hidden = true; $('setup').hidden = false; scrollTo(0, 0); };
+$('openSetup').onclick = () => { openPanel(); drawSetup(); $('home').hidden = true; $('setup').hidden = false; document.body.classList.add('inSetup'); scrollTo(0, 0); };
 $('closeSetup').onclick = () => {
   stopAll(); editing = null; phrases = phrases.filter(p => p.text.trim()); save('phrases', phrases);
-  idleNote(); $('setup').hidden = true; $('home').hidden = false; applyLayout(); scrollTo(0, 0);
+  idleNote(); $('setup').hidden = true; $('home').hidden = false; document.body.classList.remove('inSetup'); applyLayout(); scrollTo(0, 0);
   if (own()) prepare(true);
 };
 function drawSetup(){
@@ -800,7 +872,7 @@ function drawSetup(){
   $('voiceOff').hidden = connected(); $('voiceOn').hidden = !connected();
   $('voiceName').textContent = cfg.voiceName || 'my voice'; $('model').value = cfg.model; $('prepRow').hidden = !own(); drawLocal();
   $('rate').value = cfg.rate; $('size').value = cfg.size; $('typing').value = cfg.typing; $('speedRow').hidden = !own(); drawSpeed(); drawLayout();
-  $('pause').value = cfg.pause; drawSysVoices(); drawEditor(); drawMenu();
+  $('pause').value = cfg.pause; drawSysVoices(); drawEditor(); drawThemes(); drawMenu();
 }
 function drawSysVoices(){
   const v = sysVoices(), pick = chosenSysVoice();
@@ -991,8 +1063,9 @@ function drawLayout(){
     d.append(row); return d;
   }));
 }
+$('mode').onchange = () => { cfg.mode = $('mode').value; save('cfg', cfg); applyColor(); drawThemes(); drawMenu(); };
 $('size').onchange = () => { cfg.size = $('size').value; applySize(); save('cfg', cfg); };
-function applySize(){ document.documentElement.style.setProperty('--scale', cfg.size); }
+function applySize(){ applyColor(); document.documentElement.style.setProperty('--scale', cfg.size); }
 
 /* ---------- safety copy ---------- */
 const to64 = buf => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(new Blob([buf])); });
@@ -1019,7 +1092,7 @@ $('restoreFile').onchange = async () => {
     if (!confirm('Replace the buttons on this phone with the ones in the copy?')) return;
     for (const [k, r] of Object.entries(d.audio || {})) { const rec = {buf:from64(r.data), type:r.type}; mem.audio.set(k, rec); await put('audio', k, rec); if (!k.startsWith('clip|')) audioIndex[k] = Date.now(); }
     phrases = d.phrases.map(p => ({id:String(p.id), text:String(p.text), clip:!!p.clip, take:+p.take || 0})); recent = (d.recent || []).map(String);
-    const c = d.cfg || {}; cfg = cleanCfg({...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || '', speed:c.speed, pause:c.pause, typing:c.typing, layout:c.layout, hide:c.hide});
+    const c = d.cfg || {}; cfg = cleanCfg({...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || '', speed:c.speed, pause:c.pause, typing:c.typing, layout:c.layout, hide:c.hide, color:c.color, mode:c.mode});
     if ((d.voices || []).length) { voices = d.voices.map(v => ({id:String(v.id), name:String(v.name), shape:v.shape.map(Number), data:from64(v.data)})); cfg.local = String(c.local || voices[0].id); await put('kv', 'voices', voices); closeEngine(); startEngine().catch(() => {}); }
     save('phrases', phrases); save('recent', recent); save('cfg', cfg); save('audioIndex', audioIndex);
     applySize(); drawSetup(); $('backupMsg').textContent = 'Loaded.';
