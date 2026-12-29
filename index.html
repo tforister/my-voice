@@ -10,107 +10,175 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Voice">
-<meta name="theme-color" content="#eef2f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1615" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f5f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f161b" media="(prefers-color-scheme: dark)">
 <style>
+/* Paper, spruce and bronze: a quiet page, one green action, and a bronze guitar string that moves when he talks. */
 :root{
-  --bg:#eef2f1; --card:#ffffff; --ink:#13211e; --soft:#50625d; --line:#b9c7c3;
-  --go:#0b5c4c; --go-ink:#ffffff; --stop:#a1261c; --press:#dbe6e2; --focus:#1a63c9;
-  --scale:1;
+  --bg:#f2f5f6; --card:#ffffff; --ink:#15202b; --soft:#53626f; --line:#d3dbe0; --fill:#e8edf0;
+  --go:#0b5c4c; --go-ink:#ffffff; --stop:#b3261e; --stop-ink:#ffffff; --bronze:#a8641a; --bronze-fill:#fbf0e2; --focus:#1a63c9;
+  --round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --scale:1;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#0f1615; --card:#1b2523; --ink:#f0f5f3; --soft:#a9bab5; --line:#41524d;
-    --go:#7fdcc4; --go-ink:#06231c; --stop:#ff9a8c; --press:#2a3835; --focus:#8bb8ff; }
+  :root{ --bg:#0f161b; --card:#1a242b; --ink:#eef3f5; --soft:#a3b4be; --line:#31404a; --fill:#26333c;
+    --go:#74d6bb; --go-ink:#06231c; --stop:#ff9a8c; --stop-ink:#33070a; --bronze:#e6ac63; --bronze-fill:#33291c; --focus:#8bb8ff; }
 }
 *{box-sizing:border-box}
-html{font-size:calc(18px * var(--scale));-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  line-height:1.35;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
-main{max-width:44rem;margin:0 auto;
-  padding:max(.6rem,env(safe-area-inset-top)) max(.8rem,env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(.8rem,env(safe-area-inset-left))}
+html{font-size:calc(17px * var(--scale));-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--round);line-height:1.35;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
+main{max-width:42rem;margin:0 auto;
+  padding:max(.5rem,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(2.5rem + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;touch-action:manipulation;border:2px solid var(--line);background:var(--card);border-radius:.8rem;padding:.6rem .8rem;min-height:3rem}
-button:active{background:var(--press)}
-button:disabled{opacity:.5}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{cursor:pointer;touch-action:manipulation;border:0;background:var(--fill);border-radius:.9rem;padding:.6rem .9rem;min-height:2.9rem;font-weight:600}
+button:active{transform:scale(.98);filter:brightness(.95)}
+button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}
+.i{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 
-.top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.4rem}
-#status{color:var(--soft);font-size:.86rem;min-height:1.2em;flex:1}
-#status.warn{color:var(--ink);font-weight:600}
-.quiet{border-color:transparent;background:transparent;color:var(--soft);font-size:.9rem;min-height:2.7rem;padding:.3rem .5rem}
+/* top bar */
+.top{display:flex;align-items:center;gap:.6rem;min-height:2.9rem;margin-bottom:.5rem}
+#status{flex:1;color:var(--soft);font-size:.86rem;font-weight:500;padding-left:.25rem}
+#status.warn{color:var(--ink);background:var(--bronze-fill);border-radius:.8rem;padding:.5rem .75rem;font-weight:600}
+.round{width:2.9rem;height:2.9rem;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--soft)}
 
-#box{width:100%;min-height:7.2rem;max-height:40vh;resize:none;border:2px solid var(--line);border-radius:.8rem;background:var(--card);
-  padding:.7rem .8rem;font-size:1.5rem;line-height:1.3;display:block}
+/* typing card */
+#compose{background:var(--card);border:1.5px solid var(--line);border-radius:1.5rem;overflow:hidden}
+#compose:focus-within{border-color:var(--go)}
+#box{width:100%;resize:none;overflow:hidden;border:0;outline:0;background:transparent;padding:13px 17px 6px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--typing,17px);line-height:1.35;display:block}
 #box::placeholder{color:var(--soft);opacity:1}
-#speak{width:100%;margin-top:.6rem;min-height:4.4rem;font-size:1.6rem;font-weight:700;background:var(--go);border-color:var(--go);color:var(--go-ink)}
-#speak.busy{background:var(--card);color:var(--stop);border-color:var(--stop)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+#string{display:block;width:100%;height:26px;overflow:visible}
+#string path{fill:none;stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;transition:stroke .25s,stroke-width .25s}
+#string.on path{stroke:var(--bronze);stroke-width:3}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;padding:.1rem .7rem .7rem}
+.acts .small{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;width:3.9rem;padding:.3rem 0;font-size:.74rem;background:transparent;color:var(--soft)}
+#speak{flex:1 1 9.5rem;display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3.6rem;border-radius:1.8rem;font-size:1.4rem;font-weight:700;background:var(--go);color:var(--go-ink)}
+#speak .stop,#speak.busy .talk{display:none}
+#speak.busy .stop{display:block}
+#speak.busy{background:var(--stop);color:var(--stop-ink);font-size:1.15rem}
+#home.keys #speak{min-height:3rem}
+#home.keys .acts .small{min-height:3rem}
 
-h2{font-size:1rem;margin:1.5rem 0 .5rem;font-weight:700}
+/* what he can tap */
+#home h2{font-size:1.05rem;margin:1.5rem .3rem .6rem;font-weight:700}
+#home .top + section:not(#compose) h2{margin-top:.2rem}
+#home section + #compose{margin-top:1.5rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.grid button{min-height:4rem;font-size:1.15rem;font-weight:600;text-align:left;overflow-wrap:anywhere}
+.grid button{min-height:4.1rem;font-size:1.12rem;text-align:left;overflow-wrap:anywhere;background:var(--card);border:1.5px solid var(--line);border-radius:1rem;padding:.7rem .95rem;line-height:1.25}
+.grid button.wide{grid-column:1/-1}
 .grid button span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.grid button.on,.list button.on{border-color:var(--go);box-shadow:inset 0 0 0 2px var(--go)}
-.list{display:grid;gap:.5rem}
-.list button{text-align:left;width:100%;overflow-wrap:anywhere}
-.list button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid button.on,.list button.on{border-color:var(--bronze);background:var(--bronze-fill);box-shadow:inset 0 0 0 1.5px var(--bronze)}
+.list{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem}
+.list button{max-width:88%;text-align:left;overflow-wrap:anywhere;font-weight:500;border:1.5px solid transparent;background:var(--fill);border-radius:1.25rem 1.25rem .35rem 1.25rem;padding:.55rem .95rem}
+.list button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
-section.panel{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:.9rem;margin-top:1rem}
-section.panel h2{margin:0 0 .4rem;font-size:1.15rem}
-section.panel p{margin:.3rem 0 .7rem;color:var(--soft);font-size:.9rem}
-section.panel p.say{color:var(--ink);font-weight:600}
-label{display:block;font-size:.9rem;font-weight:600;margin:.7rem 0 .25rem}
-input[type=text],input[type=password],select{width:100%;min-height:3rem;border:2px solid var(--line);border-radius:.6rem;background:var(--bg);padding:.4rem .6rem}
+/* setup */
+#setup .top strong{flex:1;font-size:1.35rem;font-weight:700;padding-left:.25rem}
+#menu{background:var(--card);border:1.5px solid var(--line);border-radius:1.3rem;overflow:hidden}
+#menu button{display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;background:transparent;border-radius:0;padding:.75rem 1rem;min-height:4.1rem}
+#menu button + button{border-top:1.5px solid var(--line)}
+#menu button:active{background:var(--fill);transform:none}
+#menu .i:first-child{color:var(--go);width:1.6rem;height:1.6rem}
+#menu .i:last-child{color:var(--soft)}
+#menu span{flex:1;min-width:0}
+#menu small{display:block;color:var(--soft);font-weight:500;font-size:.84rem}
+.panel p{margin:.2rem .3rem .8rem;color:var(--soft);font-size:.9rem}
+.panel p.say{color:var(--ink);font-weight:600}
+.panel p.say:empty{margin:0}
+.panel h3{font-size:1.02rem;margin:1.6rem .3rem .5rem}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:1.3rem;padding:.4rem 1rem 1rem;margin-bottom:.9rem}
+label{display:block;font-size:.92rem;font-weight:600;margin:.8rem 0 .3rem}
+input[type=text],input[type=password],select{width:100%;min-height:3rem;border:1.5px solid var(--line);border-radius:.8rem;background:var(--bg);padding:.4rem .75rem}
 input[type=range]{width:100%;min-height:2.6rem;accent-color:var(--go)}
+progress{width:100%;height:1rem;accent-color:var(--go)}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 .row button{flex:1 1 9rem}
-.main{background:var(--go);border-color:var(--go);color:var(--go-ink);font-weight:700}
-.item{border-top:2px solid var(--line);padding:.7rem 0}
+.main{background:var(--go);color:var(--go-ink);font-weight:700}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:.8rem}
+.item{border-top:1.5px solid var(--line);padding:.8rem 0}
 .item:first-child{border-top:0}
-.item .row{margin-top:.4rem}
-.item .row{flex-wrap:nowrap}
-.item .row + .row{margin-top:.5rem}
-progress{width:100%;height:1.2rem;accent-color:var(--go)}
-section.panel p.say:empty{margin:0}
-details{border-top:2px solid var(--line);margin-top:1rem;padding-top:.4rem}
-summary{cursor:pointer;padding:.7rem 0;font-weight:600}
-.credit{color:var(--soft);font-size:.75rem;margin:1.2rem .2rem 0}
-.item .row button{flex:1 1 auto;font-size:.8rem;min-height:2.7rem;padding:.3rem .35rem}
-.item .row button.arrow{flex:0 0 2.6rem;font-size:1.1rem}
+.item .row{margin-top:.5rem;flex-wrap:nowrap}
+.item .row button{flex:1 1 auto;font-size:.88rem;min-height:2.7rem;padding:.3rem .6rem}
+.item .row button.arrow{flex:0 0 2.9rem;display:grid;place-items:center}
+.item .row .name{flex:1 1 auto;align-self:center;font-weight:600}
+#editor .item{padding:0}
+#editor .open{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:transparent;border-radius:0;min-height:3.3rem;padding:.6rem 0}
+#editor .open span{flex:1;overflow-wrap:anywhere}
+#editor .open .i{color:var(--soft)}
+#editor .edit{padding-bottom:1rem}
+.danger{color:var(--stop)}
+details{margin-top:.6rem}
+summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
+.credit{color:var(--soft);font-size:.74rem;margin:1.4rem .3rem 0;line-height:1.5}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}#string path{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+<symbol id="i-talk" viewBox="0 0 24 24"><path d="M5 9.5v5M9 6v12M13 8.5v7M17 5v14M21 10v4"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M5.5 9.500l6.500 6.500 6.500-6.500"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5.5M6 11.5l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v13.5M6 12.5l6 6 6-6"/></symbol>
+<symbol id="i-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M3.5 18L8.5 6l5 12M5.3 14h6.4M15.5 18l3-7.5 3 7.5M16.6 15.5h3.8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="2.5"/><path d="M8 18h2M17.5 9a4.5 4.5 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5l4.500 4.500 4.500-4.500M4.500 16.500v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></symbol>
+</defs></svg>
 <main id="home">
   <div class="top">
     <div id="status" role="status" aria-live="polite"></div>
-    <button class="quiet" id="openSetup">Setup</button>
+    <button class="round" id="openSetup" aria-label="Setup"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button>
   </div>
-  <textarea id="box" placeholder="Type here" aria-label="Type what you want to say" enterkeyhint="send" autocapitalize="sentences" autocomplete="off"></textarea>
-  <button id="speak">Speak</button>
-  <div class="pair">
-    <button id="clear">Clear</button>
-    <button id="keep">Save as button</button>
-  </div>
-  <h2 id="phrasesTitle">Tap to say</h2>
-  <div class="grid" id="phrases"></div>
-  <div id="recentWrap" hidden>
+  <section id="compose">
+    <textarea id="box" rows="1" placeholder="Type here" aria-label="Type what you want to say" enterkeyhint="send" autocapitalize="sentences" autocomplete="off"></textarea>
+    <svg id="string" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13H400"/></svg>
+    <div class="acts">
+      <button class="small" id="clear"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Clear</button>
+      <button class="small" id="keep" aria-label="Save as button"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>Save</button>
+      <button id="speak"><svg class="i talk" aria-hidden="true"><use href="#i-talk"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-stop"/></svg><span id="speakLabel">Speak</span></button>
+    </div>
+  </section>
+  <section id="phraseWrap">
+    <h2>Tap to say</h2>
+    <div class="grid" id="phrases"></div>
+  </section>
+  <section id="recentWrap" hidden>
     <h2>Said before</h2>
     <div class="list" id="recent"></div>
-  </div>
+  </section>
 </main>
 
 <main id="setup" hidden>
   <div class="top">
-    <strong style="font-size:1.3rem">Setup</strong>
+    <button class="round" id="back" aria-label="Back to Setup" hidden><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <strong id="setupTitle">Setup</strong>
     <button class="main" id="closeSetup">Done</button>
   </div>
-  <section class="panel" id="nosave" hidden>
-    <p class="say" style="margin:0">Nothing is being saved right now. If this is only a preview, that is normal. On the real phone, close the app and open it again before changing anything.</p>
-  </section>
+  <div class="box" id="nosave" hidden>
+    <p class="say" style="margin:.6rem 0 0">Nothing is being saved right now. If this is only a preview, that is normal. On the real phone, close the app and open it again before changing anything.</p>
+  </div>
+  <nav id="menu">
+    <button data-go="pVoice"><svg class="i" aria-hidden="true"><use href="#i-voice"/></svg><span>My voice<small id="pVoiceNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button data-go="pButtons"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span>Buttons<small id="pButtonsNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button data-go="pHome"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home screen<small id="pHomeNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button data-go="pText"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg><span>Text size<small id="pTextNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button data-go="pBackup"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>Backup voice<small id="pBackupNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button data-go="pCopy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Safety copy<small id="pCopyNow"></small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </nav>
 
-  <section class="panel">
-    <h2>My own voice</h2>
+  <section class="panel" id="pVoice" data-title="My voice" hidden>
+    <div class="box">
     <div id="localBox">
       <p>Made on this phone. Free, and works without internet after the first setup.</p>
       <div id="localList"></div>
@@ -121,6 +189,19 @@ summary{cursor:pointer;padding:.7rem 0;font-weight:600}
     </div>
     <div class="row" id="prepRow" hidden><button class="main" id="prep">Save all buttons in my voice</button></div>
     <p class="say" id="voiceMsg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="box">
+    <div id="speedRow" hidden>
+      <label for="speed">How fast I talk: <span id="speedNow"></span></label>
+      <input type="range" id="speed" min="0.7" max="1.3" step="0.05">
+      <div class="ends"><span>Slower</span><span>Faster</span></div>
+      <div class="row"><button id="testSpeed">Hear it at this speed</button><button id="speedReset">Back to normal</button></div>
+    </div>
+      <label for="pause">Pause before talking</label>
+      <select id="pause"><option value="0">None</option><option value="0.3">Short</option><option value="0.6">Normal</option><option value="1.2">Long, for Bluetooth speakers and hearing aids</option></select>
+      <p style="margin:.6rem 0 0">Gives the speaker time to wake up, so the first word is not cut off.</p>
+    </div>
+    <div class="box" style="padding-top:.2rem">
     <details id="cloudBox">
       <summary>ElevenLabs voice (best quality, needs internet)</summary>
       <div id="voiceOff">
@@ -152,41 +233,52 @@ summary{cursor:pointer;padding:.7rem 0;font-weight:600}
       </div>
       <p class="say" id="cloudMsg" role="status" aria-live="polite"></p>
     </details>
+    </div>
   </section>
 
-  <section class="panel">
-    <h2>Buttons</h2>
-    <p>If a button sounds off, tap “New take” to have it said again a different way. “Add recording” plays a real recording instead.</p>
-    <div id="editor"></div>
+  <section class="panel" id="pButtons" data-title="Buttons" hidden>
+    <p>Tap a button to change it, move it or hear it.</p>
+    <div class="box" style="padding:.2rem 1rem"><div id="editor"></div></div>
     <div class="row"><button class="main" id="addPhrase">Add a button</button></div>
     <input type="file" id="clipFile" accept="audio/*,video/mp4,video/quicktime" hidden>
   </section>
 
-  <section class="panel">
-    <h2>Backup voice</h2>
-    <p>The phone’s built-in voice. It speaks when your own voice is not set up or cannot be reached.</p>
-    <label for="sysVoice">Voice</label>
-    <select id="sysVoice"></select>
-    <label for="rate">Speed</label>
-    <input type="range" id="rate" min="0.6" max="1.4" step="0.05">
-    <div class="row"><button id="testSys">Test it</button></div>
+  <section class="panel" id="pHome" data-title="Home screen" hidden>
+    <p>Move the parts into the order you like. The top one shows first.</p>
+    <div class="box" style="padding:.2rem 1rem"><div id="layoutList"></div></div>
   </section>
 
-  <section class="panel">
-    <h2>Text size</h2>
-    <select id="size" aria-label="Text size">
+  <section class="panel" id="pText" data-title="Text size" hidden>
+    <div class="box">
+    <label for="typing">Typing box</label>
+    <select id="typing">
+      <option value="17">Small, like Messages</option><option value="21">Medium</option><option value="27">Large</option>
+    </select>
+    <label for="size">Everything else</label>
+    <select id="size">
       <option value="1">Normal</option><option value="1.2">Large</option><option value="1.4">Extra large</option>
     </select>
+    </div>
   </section>
 
-  <section class="panel">
-    <h2>Safety copy</h2>
-    <p>Saves the voice, buttons, recordings and saved speech to one file. Load it on another phone to set that phone up the same way. The ElevenLabs key is left out.</p>
-    <div class="row"><button id="backup">Save a copy</button><button id="restore">Load a copy</button></div>
-    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
-    <p class="say" id="backupMsg" role="status" style="margin:.7rem 0 0"></p>
+  <section class="panel" id="pBackup" data-title="Backup voice" hidden>
+    <p>The phone’s built-in voice. It speaks when your own voice is not set up or cannot be reached.</p>
+    <div class="box">
+    <label for="sysVoice">Voice</label>
+    <select id="sysVoice"></select>
+    <label for="rate">Backup voice speed</label>
+    <input type="range" id="rate" min="0.6" max="1.4" step="0.05">
+    <div class="row"><button id="testSys">Test it</button></div>
+    </div>
   </section>
-  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).</p>
+
+  <section class="panel" id="pCopy" data-title="Safety copy" hidden>
+    <p>Saves the voice, buttons, recordings and saved speech to one file. Load it on another phone to set that phone up the same way. The ElevenLabs key is left out.</p>
+    <div class="row"><button class="main" id="backup">Save a copy</button><button id="restore">Load a copy</button></div>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+    <p class="say" id="backupMsg" role="status" style="margin-top:.8rem"></p>
+  </section>
+  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 28, 2026 (2)</p>
 </main>
 
 <script>
@@ -239,7 +331,17 @@ async function del(store, k){ mem[store].delete(k); if (persistent) await idb(st
 
 /* ---------- state ---------- */
 let phrases = [], recent = [], audioIndex = {}, voices = [];
-let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1'};
+let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1', speed:1, pause:'0.6', typing:'17', layout:['type','buttons','recent'], hide:[]};
+const PARTS = {type:['Typing box','compose'], buttons:['Buttons','phraseWrap'], recent:['Said before','recentWrap']};
+function cleanCfg(c){ // anything missing or odd goes back to normal
+  const n = +c.speed; c.speed = n >= .7 && n <= 1.3 ? n : 1;
+  c.pause = ['0','0.3','0.6','1.2'].includes(String(c.pause)) ? String(c.pause) : '0.6';
+  c.typing = ['17','21','27'].includes(String(c.typing)) ? String(c.typing) : '17';
+  const l = Array.isArray(c.layout) ? c.layout.filter((k, i, a) => PARTS[k] && a.indexOf(k) === i) : [];
+  c.layout = [...l, ...Object.keys(PARTS).filter(k => !l.includes(k))];
+  c.hide = Array.isArray(c.hide) ? c.hide.filter(k => k === 'buttons' || k === 'recent') : [];
+  return c;
+}
 const save = (k, v) => put('kv', k, v).catch(() => {});
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const tidy = t => t.replace(/\s+/g, ' ').trim();
@@ -257,33 +359,81 @@ function idleNote(){
 
 /* ---------- playing sound ---------- */
 const player = new Audio(); player.preload = 'auto'; player.setAttribute('playsinline', '');
-const SILENCE = (() => { // 0.05 s of silence, used to unlock sound inside a tap
-  const n = 400, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
-  w(0,'RIFF'); b.setUint32(4, 36 + n, true); w(8,'WAVEfmt '); b.setUint32(16,16,true); b.setUint16(20,1,true); b.setUint16(22,1,true);
-  b.setUint32(24,8000,true); b.setUint32(28,8000,true); b.setUint16(32,1,true); b.setUint16(34,8,true); w(36,'data'); b.setUint32(40,n,true);
-  for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
-  return URL.createObjectURL(new Blob([b.buffer], {type:'audio/wav'}));
-})();
 const synth = window.speechSynthesis || null;
 let run = 0, url = null, synthPrimed = false, stopPlaying = null, activeBtn = null;
 
-function unlock(){ // must run directly inside a tap
+const hiss = (a, from, to) => { for (let i = from; i < to; i++) a[i] = (Math.random() - .5) * 1e-4; }; // far too quiet to hear, but it keeps speakers awake
+let hushUrl = '';
+function unlock(){ // must run directly inside a tap: starts a silent sound, so the speaker is awake before the first word
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  player.src = SILENCE; const p = player.play(); if (p) p.catch(() => {});
+  if (!hushUrl) { const a = new Float32Array(16000); hiss(a, 0, a.length); hushUrl = URL.createObjectURL(new Blob([wav(a, 16000).buf], {type:'audio/wav'})); }
+  player.loop = true; player.defaultPlaybackRate = player.playbackRate = 1; player.src = hushUrl; const p = player.play(); if (p) p.catch(() => {});
   if (synth && !synthPrimed) { synthPrimed = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) {} }
 }
-function playBuffer(rec, me){
-  return new Promise((ok, no) => {
-    if (me !== run) return ok();
-    if (url) URL.revokeObjectURL(url);
-    url = URL.createObjectURL(new Blob([rec.buf], {type: rec.type || 'audio/mpeg'}));
-    const done = f => { player.onended = player.onerror = null; stopPlaying = null; f(); };
+function hushOff(){ if (player.loop) { player.loop = false; player.pause(); } }
+async function toPcm(rec){ // plain samples, whatever the file type
+  const v = new DataView(rec.buf), tag = o => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  if (v.byteLength > 44 && tag(0) === 'RIFF') {
+    let o = 12, ch = 0, rate = 0, bits = 0, kind = 0;
+    while (o + 8 <= v.byteLength) {
+      const id = tag(o), n = v.getUint32(o + 4, true);
+      if (id === 'fmt ') { kind = v.getUint16(o + 8, true); ch = v.getUint16(o + 10, true); rate = v.getUint32(o + 12, true); bits = v.getUint16(o + 22, true); }
+      if (id === 'data' && kind === 1 && bits === 16) {
+        const len = Math.floor(Math.min(n, v.byteLength - o - 8) / 2 / ch), pcm = new Float32Array(len);
+        for (let i = 0; i < len; i++) { let x = 0; for (let c = 0; c < ch; c++) x += v.getInt16(o + 8 + (i * ch + c) * 2, true); pcm[i] = x / ch / 32768; }
+        return {pcm, rate};
+      }
+      o += 8 + n + (n & 1);
+    }
+  }
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, a = await new Promise((ok, no) => { const p = new C(1, 1, 44100).decodeAudioData(rec.buf.slice(0), ok, no); if (p && p.catch) p.catch(no); });
+  const pcm = new Float32Array(a.length); for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < d.length; i++) pcm[i] += d[i] / a.numberOfChannels; }
+  return {pcm, rate:a.sampleRate};
+}
+let loud = null; // how loud each moment is, for the string
+async function withLead(rec, lead){
+  const {pcm, rate} = await limit(toPcm(rec), 4000), head = Math.round(rate * lead), tail = Math.round(rate * .25), a = new Float32Array(head + pcm.length + tail);
+  hiss(a, 0, head); a.set(pcm, head); hiss(a, head + pcm.length, a.length);
+  const step = Math.round(rate * .04), env = []; let top = 1e-6;
+  for (let i = 0; i < a.length; i += step) { let e = 0; const n = Math.min(a.length, i + step); for (let k = i; k < n; k += 4) e += a[k] * a[k]; e = Math.sqrt(e / ((n - i) / 4)); env.push(e); if (e > top) top = e; }
+  return {rec:wav(a, rate), env:env.map(e => e / top)};
+}
+async function playBuffer(rec, me, o = {}){
+  if (me !== run) return;
+  let ready = rec, env = null; const lead = o.lead === undefined ? +cfg.pause : o.lead;
+  try { const x = await withLead(rec, lead); ready = x.rec; env = x.env; } catch (e) { await wait(lead * 1000); }
+  if (me !== run) return;
+  await new Promise((ok, no) => {
+    const old = url; url = URL.createObjectURL(new Blob([ready.buf], {type: ready.type || 'audio/mpeg'}));
+    const done = f => { player.onended = player.onerror = null; stopPlaying = null; loud = null; f(); };
     player.onended = () => done(ok);
     player.onerror = () => done(() => no(new Error('cannot play')));
     stopPlaying = () => done(ok);
-    player.src = url;
-    const p = player.play(); if (p) p.catch(e => { if (me === run) done(() => no(e)); });
+    const loaded = new Promise(go => { player.addEventListener('canplaythrough', go, {once:true}); setTimeout(go, 700); }); // fully loaded, or as good as
+    player.loop = false; player.src = url; player.load(); if (old) URL.revokeObjectURL(old);
+    player.preservesPitch = player.webkitPreservesPitch = true; // slower or faster, same voice
+    player.defaultPlaybackRate = player.playbackRate = o.recorded ? 1 : cfg.speed; player.dataset.own = o.recorded ? '' : '1';
+    loaded.then(() => {
+      if (me !== run || !stopPlaying) return;
+      loud = env; const p = player.play(); if (p) p.catch(e => { if (me === run) done(() => no(e)); });
+    });
   });
+}
+/* The string: still when quiet, moved by the real loudness of his voice. */
+const strung = document.querySelector('#string path'), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+let sway = 0, swinging = false;
+function swing(){
+  if (swinging) return; swinging = true;
+  const step = t => {
+    const on = $('speak').classList.contains('busy'), here = loud ? loud[Math.floor(player.currentTime / .04)] || 0 : on ? .16 + .06 * Math.sin(t / 260) : 0;
+    $('string').classList.toggle('on', on); sway += (here - sway) * (here > sway ? .45 : .12);
+    if (calm && calm.matches) sway = 0;
+    let d = 'M0 13'; const a = 11 * Math.min(1, sway), w = t / 1000 * 6.283;
+    for (let i = 1; i <= 40; i++) { const x = i / 40, y = Math.sin(Math.PI * x) * Math.cos(w * 5) * .55 + Math.sin(2 * Math.PI * x) * Math.cos(w * 7.3 + 1) * .5 + Math.sin(3 * Math.PI * x) * Math.cos(w * 9.1) * .35; d += 'L' + i * 10 + ' ' + (13 + a * y).toFixed(2); }
+    strung.setAttribute('d', d);
+    if (on || sway > .01) requestAnimationFrame(step); else { swinging = false; strung.setAttribute('d', 'M0 13H400'); }
+  };
+  requestAnimationFrame(step);
 }
 function sysVoices(){
   if (!synth) return [];
@@ -307,7 +457,7 @@ function sentences(t){ // short pieces: long ones get cut off by some phones
 function speakSystem(text, me){
   return new Promise(async (ok, no) => {
     if (!synth) return no(new Error('no voice'));
-    synth.cancel(); await wait(60);
+    synth.cancel(); await wait(Math.max(60, cfg.pause * 1000)); if (me === run) hushOff();
     if (me !== run) return ok();
     const v = chosenSysVoice(), parts = sentences(text);
     let i = 0, over = false;
@@ -488,7 +638,7 @@ async function speakLocal(text, id, me, btn, seed){ // plays each sentence as so
     let m; try { m = await limit(jobs[i], i ? 30000 : WAIT_LOCAL); } catch (e) { return {rest:me === run ? parts.slice(i).join(' ') : '', slow:e.message === 'timeout'}; }
     if (me !== run) return {rest:''};
     setBusy(true); if (btn) btn.classList.add('on');
-    await playBuffer(wav(m.pcm, m.rate), me);
+    await playBuffer(wav(m.pcm, m.rate), me, i ? {lead:0} : {});
     if (me !== run) return {rest:''};
     if (i < parts.length - 1) await wait(160);
   }
@@ -498,7 +648,7 @@ const getMine = (src, t) => limit(get('audio', keyFor(src, t)), 1500).catch(() =
 
 /* ---------- the one thing that matters: say it ---------- */
 function setBusy(on, label){
-  $('speak').textContent = on ? (label || 'Stop') : 'Speak';
+  $('speakLabel').textContent = on ? (label || 'Stop') : 'Speak'; if (on) swing(); else hushOff();
   $('speak').classList.toggle('busy', on);
   if (!on && activeBtn) { activeBtn.classList.remove('on'); activeBtn = null; }
 }
@@ -512,17 +662,17 @@ async function say(text, opts = {}){
   if (opts.btn) { activeBtn = opts.btn; activeBtn.classList.add('on'); }
   setBusy(true); idleNote();
   let reason = '';
-  const played = async rec => { // true when it is done; false to try the next voice
+  const played = async (rec, recorded) => { // true when it is done; false to try the next voice
     setBusy(true); if (opts.btn) opts.btn.classList.add('on');
-    try { await playBuffer(rec, me); finish(me, text, opts, ''); return true; }
+    try { await playBuffer(rec, me, {recorded}); finish(me, text, opts, ''); return true; }
     catch (e) { if (e && e.name === 'NotAllowedError') { if (me === run) { setBusy(false); note('Ready. Tap again to hear it.', true); } return true; } return false; }
   };
-  const waiting = () => { setBusy(true, 'Getting voice…  Stop'); if (opts.btn) opts.btn.classList.add('on'); };
+  const waiting = () => { setBusy(true, 'Getting voice…'); if (opts.btn) opts.btn.classList.add('on'); };
   try {
     if (!opts.systemOnly) {
       if (opts.phrase && opts.phrase.clip) { // a real recording always wins
         const rec = await limit(get('audio', 'clip|' + opts.phrase.id), 1500).catch(() => null);
-        if (rec && await played(rec)) return;
+        if (rec && await played(rec, true)) return;
       }
       const list = sources();
       for (const src of list) { // already made before: instant, no internet
@@ -574,22 +724,48 @@ function finish(me, text, opts, msg){
 function drawPhrases(){
   $('phrases').replaceChildren(...phrases.filter(p => p.text.trim()).map(p => {
     const b = document.createElement('button'), s = document.createElement('span');
-    s.textContent = p.text; b.append(s); b.onclick = () => say(p.text, {phrase:p, btn:b}); return b;
+    s.textContent = p.text; b.append(s); if (p.text.length > 34) b.className = 'wide'; b.onclick = () => say(p.text, {phrase:p, btn:b}); return b;
   }));
-  $('phrasesTitle').hidden = !phrases.length;
+  $('phraseWrap').hidden = !$('phrases').children.length || cfg.hide.includes('buttons');
 }
 function drawRecent(){
-  $('recentWrap').hidden = !recent.length;
+  $('recentWrap').hidden = !recent.length || cfg.hide.includes('recent');
   $('recent').replaceChildren(...recent.map(t => {
     const b = document.createElement('button'), s = document.createElement('span');
     s.textContent = t; b.append(s); b.onclick = () => say(t, {btn:b}); return b;
   }));
 }
+function applyLayout(){
+  const typing = document.activeElement === $('box');
+  for (const k of cfg.layout) $('home').append($(PARTS[k][1]));
+  document.documentElement.style.setProperty('--typing', cfg.typing + 'px');
+  drawPhrases(); drawRecent(); if (typing) $('box').focus(); fitBox();
+}
+/* The typing box grows with the text, like a messaging app, and stops where Speak would slide under the keyboard. */
+function fitBox(){
+  const b = $('box'), home = $('home'); if (home.hidden) return;
+  const v = window.visualViewport, seen = v ? v.height : innerHeight, typing = document.activeElement === b;
+  const keys = typing && innerHeight - seen > 120; home.classList.toggle('keys', keys);
+  const line = cfg.typing * 1.35, edges = 19, first = cfg.layout[0] === 'type';
+  const least = Math.round(line * 2 + edges), around = $('compose').offsetHeight - b.offsetHeight + (first ? $('compose').offsetTop : 8) + 10;
+  const most = Math.max(least, Math.floor(seen - around)), y = scrollY;
+  b.style.height = '0px'; const need = b.scrollHeight;
+  b.style.height = Math.min(most, Math.max(least, need)) + 'px'; b.style.overflowY = need > most ? 'auto' : 'hidden';
+  if (scrollY !== y) scrollTo(0, y);
+  if (keys) { // keep the box and Speak above the keyboard
+    const top = $('compose').getBoundingClientRect().top - v.offsetTop, low = $('speak').getBoundingClientRect().bottom - v.offsetTop;
+    if (top < 0 || low > seen) scrollBy(0, top - 8);
+  }
+}
+if (window.visualViewport) visualViewport.addEventListener('resize', fitBox);
+addEventListener('resize', fitBox);
+$('box').addEventListener('focus', () => setTimeout(fitBox, 350)); $('box').addEventListener('blur', () => setTimeout(fitBox, 350));
+$('box').addEventListener('input', fitBox);
 let draftTimer;
 $('box').addEventListener('input', () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => save('draft', $('box').value), 300); });
 $('box').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); say($('box').value, {log:true}); } });
 $('speak').onclick = () => $('speak').classList.contains('busy') ? (stopAll(), idleNote()) : say($('box').value, {log:true});
-$('clear').onclick = () => { $('box').value = ''; save('draft', ''); $('box').focus(); };
+$('clear').onclick = () => { $('box').value = ''; fitBox(); save('draft', ''); $('box').focus(); };
 $('keep').onclick = () => {
   const t = tidy($('box').value);
   if (!t) { $('box').focus(); return; }
@@ -599,18 +775,32 @@ $('keep').onclick = () => {
 };
 
 /* ---------- setup screen ---------- */
-$('openSetup').onclick = () => { stopAll(); drawSetup(); $('home').hidden = true; $('setup').hidden = false; scrollTo(0, 0); };
+function openPanel(id){ // no id: the menu
+  stopAll(); drawSetup(); let title = 'Setup';
+  document.querySelectorAll('#setup .panel').forEach(p => { p.hidden = p.id !== id; if (p.id === id) title = p.dataset.title; });
+  $('menu').hidden = !!id; $('back').hidden = !id; document.querySelector('.credit').hidden = !!id; $('setupTitle').textContent = title; scrollTo(0, 0);
+}
+document.querySelectorAll('#menu button').forEach(b => { b.onclick = () => openPanel(b.dataset.go); });
+$('back').onclick = () => openPanel();
+function drawMenu(){
+  const v = voices.find(x => x.id === cfg.local), n = phrases.filter(p => p.text.trim()).length;
+  $('pVoiceNow').textContent = connected() ? 'ElevenLabs: ' + (cfg.voiceName || 'my voice') : v ? v.name : 'Not set up yet';
+  $('pButtonsNow').textContent = n + (n === 1 ? ' button' : ' buttons'); $('pHomeNow').textContent = PARTS[cfg.layout[0]][0] + ' first';
+  $('pTextNow').textContent = $('typing').selectedOptions[0].textContent.split(',')[0] + ' typing, ' + $('size').selectedOptions[0].textContent.toLowerCase() + ' buttons';
+  $('pBackupNow').textContent = 'Speaks if yours can’t'; $('pCopyNow').textContent = 'Save it, or move to another phone';
+}
+$('openSetup').onclick = () => { openPanel(); drawSetup(); $('home').hidden = true; $('setup').hidden = false; scrollTo(0, 0); };
 $('closeSetup').onclick = () => {
-  stopAll(); phrases = phrases.filter(p => p.text.trim()); save('phrases', phrases);
-  drawPhrases(); idleNote(); $('setup').hidden = true; $('home').hidden = false; scrollTo(0, 0);
+  stopAll(); editing = null; phrases = phrases.filter(p => p.text.trim()); save('phrases', phrases);
+  idleNote(); $('setup').hidden = true; $('home').hidden = false; applyLayout(); scrollTo(0, 0);
   if (own()) prepare(true);
 };
 function drawSetup(){
   $('nosave').hidden = persistent;
   $('voiceOff').hidden = connected(); $('voiceOn').hidden = !connected();
   $('voiceName').textContent = cfg.voiceName || 'my voice'; $('model').value = cfg.model; $('prepRow').hidden = !own(); drawLocal();
-  $('rate').value = cfg.rate; $('size').value = cfg.size;
-  drawSysVoices(); drawEditor();
+  $('rate').value = cfg.rate; $('size').value = cfg.size; $('typing').value = cfg.typing; $('speedRow').hidden = !own(); drawSpeed(); drawLayout();
+  $('pause').value = cfg.pause; drawSysVoices(); drawEditor(); drawMenu();
 }
 function drawSysVoices(){
   const v = sysVoices(), pick = chosenSysVoice();
@@ -619,22 +809,24 @@ function drawSysVoices(){
   }));
   if (pick) $('sysVoice').value = pick.voiceURI;
 }
+const icon = n => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); v.setAttribute('class', 'i'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + n); v.append(u); return v; };
+let editing = null;
 function drawEditor(){
   $('editor').replaceChildren(...phrases.map((p, i) => {
-    const d = document.createElement('div'); d.className = 'item';
-    const t = document.createElement('input'); t.type = 'text'; t.value = p.text; t.setAttribute('aria-label', 'Button ' + (i + 1));
-    t.oninput = () => { p.text = t.value; clearTimeout(draftTimer); draftTimer = setTimeout(() => save('phrases', phrases), 300); };
-    const r = document.createElement('div'); r.className = 'row';
-    const btn = (label, fn, cls, aria) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); r.append(b); return b; };
-    const up = btn('↑', () => move(i, -1), 'arrow', 'Move up'); up.disabled = i === 0;
-    const dn = btn('↓', () => move(i, 1), 'arrow', 'Move down'); dn.disabled = i === phrases.length - 1;
-    btn(p.clip ? 'Remove recording' : 'Add recording', () => p.clip ? dropClip(p) : askClip(p));
-    const r2 = document.createElement('div'); r2.className = 'row';
-    const add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => fn(b); r2.append(b); };
-    add('Hear it', () => say(p.text, {phrase:p}));
-    if (own() && !p.clip) add('New take', b => newTake(p, b));
-    btn('Delete', () => { if (confirm('Delete this button?\n\n' + p.text)) { if (p.clip) del('audio', 'clip|' + p.id).catch(() => {}); phrases.splice(i, 1); save('phrases', phrases); drawEditor(); } });
-    d.append(t, r2, r); return d;
+    const d = document.createElement('div'), o = document.createElement('button'), n = document.createElement('span'), isOpen = editing === p.id;
+    d.className = 'item'; o.className = 'open'; o.setAttribute('aria-expanded', isOpen); n.textContent = p.text || 'New button'; o.append(n); if (p.clip) o.append(icon('voice')); o.append(icon(isOpen ? 'open' : 'next'));
+    o.onclick = () => { editing = isOpen ? null : p.id; stopAll(); drawEditor(); }; d.append(o);
+    if (!isOpen) return d;
+    const e = document.createElement('div'), t = document.createElement('input'); e.className = 'edit';
+    t.type = 'text'; t.value = p.text; t.placeholder = 'What should it say?'; t.setAttribute('aria-label', 'What this button says');
+    t.oninput = () => { p.text = t.value; n.textContent = t.value || 'New button'; clearTimeout(draftTimer); draftTimer = setTimeout(() => save('phrases', phrases), 300); };
+    const row = (...bs) => { const r = document.createElement('div'); r.className = 'row'; r.append(...bs.filter(Boolean)); return r; };
+    const btn = (label, fn, cls, aria) => { const b = document.createElement('button'); b.append(aria ? icon(label) : label); if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = () => fn(b); return b; };
+    const up = btn('up', () => move(i, -1), 'arrow', 'Move up'), dn = btn('down', () => move(i, 1), 'arrow', 'Move down'); up.disabled = i === 0; dn.disabled = i === phrases.length - 1;
+    e.append(t, row(btn('Hear it', () => say(p.text, {phrase:p})), own() && !p.clip && btn('New take', b => newTake(p, b))),
+      row(btn(p.clip ? 'Remove recording' : 'Add recording', () => p.clip ? dropClip(p) : askClip(p)), up, dn),
+      row(btn('Delete this button', () => { if (confirm('Delete this button?\n\n' + p.text)) { if (p.clip) del('audio', 'clip|' + p.id).catch(() => {}); phrases.splice(i, 1); editing = null; save('phrases', phrases); drawEditor(); } }, 'danger')));
+    d.append(e); return d;
   }));
 }
 async function newTake(p, b){
@@ -645,10 +837,10 @@ async function newTake(p, b){
     const rec = src.kind === 'cloud' ? await makeCloud(p.text) : await makeLocal(p.text, src.id, seedOf(p), 'talk');
     mem.audio.set(keyFor(src, p.text), rec); save('phrases', phrases); b.textContent = 'Playing'; await playBuffer(rec, me);
   } catch (e) { p.take = was; if (old) mem.audio.set(keyFor(src, p.text), old); if (e.message !== 'cancelled') alert('That did not work. The button keeps the way it sounded before.'); }
-  b.disabled = false; b.textContent = 'New take';
+  hushOff(); b.disabled = false; b.textContent = 'New take';
 }
 function move(i, d){ const [p] = phrases.splice(i, 1); phrases.splice(i + d, 0, p); save('phrases', phrases); drawEditor(); }
-$('addPhrase').onclick = () => { phrases.push({id:newId(), text:''}); drawEditor(); $('editor').lastElementChild.querySelector('input').focus(); };
+$('addPhrase').onclick = () => { const p = {id:newId(), text:''}; phrases.push(p); editing = p.id; drawEditor(); const t = $('editor').lastElementChild.querySelector('input'); t.focus(); t.scrollIntoView({block:'center'}); };
 
 let clipFor = null;
 function askClip(p){ clipFor = p; $('clipFile').value = ''; $('clipFile').click(); }
@@ -689,7 +881,7 @@ $('disconnect').onclick = () => { if (!confirm('Disconnect the ElevenLabs voice?
 $('testVoice').onclick = async () => {
   stopAll(); unlock(); const me = run; cmsg('Getting voice…');
   try { await limit(makeCloud('Hi. This is my voice.'), 25000).then(r => { cmsg('Playing. If it is quiet, turn the volume up.'); return playBuffer(r, me); }); cmsg('Working.'); }
-  catch (e) { cmsg(e.message === 'timeout' ? 'The internet is too slow right now. Try again.' : why(e)); }
+  catch (e) { hushOff(); cmsg(e.message === 'timeout' ? 'The internet is too slow right now. Try again.' : why(e)); }
 };
 let preparing = false, again = false;
 async function saveOne(p){ // make sure one button is saved in the best voice we have
@@ -738,7 +930,7 @@ async function hear(text, id, btn, tell, phrase){ // play one sentence in Setup
     if (!rec) { rec = await makeLocal(text, id, seedOf(phrase), 'talk'); if (engSpeed && engSpeed < .6) tell('This phone takes a while to make new sentences. Saved buttons still play right away.'); else tell(''); } else tell('');
     btn.textContent = 'Playing'; await playBuffer(rec, me);
   } catch (e) { if (e.message !== 'cancelled') tell('That did not work. Check the internet and try again.'); }
-  btn.disabled = false; btn.textContent = label;
+  hushOff(); btn.disabled = false; btn.textContent = label;
 }
 $('loadVoice').onclick = () => { $('voiceFile').value = ''; $('voiceFile').click(); };
 $('voiceFile').onchange = async () => {
@@ -747,7 +939,7 @@ $('voiceFile').onchange = async () => {
   try {
     if (/json/i.test(f.type) || /\.json$/i.test(f.name)) {
       const d = JSON.parse(await f.text());
-      if (d.app === 'my-voice') { return lmsg('That is a safety copy. Load it under “Safety copy” below.'); }
+      if (d.app === 'my-voice') { return lmsg('That is a safety copy. Load it under Setup, Safety copy.'); }
       if (d.app !== 'my-voice-pack' || !d.voices.length) throw 0;
       list = d.voices.map(v => ({name:String(v.name), buf:from64(v.data)}));
     } else list = [{name:f.name.replace(/\.[^.]+$/, ''), buf:await f.arrayBuffer()}];
@@ -782,6 +974,23 @@ $('dropLocal').onclick = () => { if (!confirm('Remove the voice made on this pho
 $('sysVoice').onchange = () => { cfg.sysVoice = $('sysVoice').value; save('cfg', cfg); };
 $('rate').onchange = () => { cfg.rate = +$('rate').value; save('cfg', cfg); };
 $('testSys').onclick = () => say('This is the backup voice.', {systemOnly:true});
+$('typing').onchange = () => { cfg.typing = $('typing').value; save('cfg', cfg); };
+function drawSpeed(){ $('speed').value = cfg.speed; $('speedNow').textContent = cfg.speed === 1 ? 'normal' : Math.round(Math.abs(cfg.speed - 1) * 100) + '% ' + (cfg.speed < 1 ? 'slower' : 'faster'); }
+$('speed').oninput = () => { cfg.speed = Math.round($('speed').value * 100) / 100; if (player.dataset.own) player.playbackRate = cfg.speed; drawSpeed(); };
+$('speed').onchange = () => save('cfg', cfg);
+$('speedReset').onclick = () => { cfg.speed = 1; if (player.dataset.own) player.playbackRate = 1; save('cfg', cfg); drawSpeed(); };
+$('pause').onchange = () => { cfg.pause = $('pause').value; save('cfg', cfg); };
+$('testSpeed').onclick = () => say(HELLO);
+function drawLayout(){
+  $('layoutList').replaceChildren(...cfg.layout.map((k, i) => {
+    const d = document.createElement('div'), row = document.createElement('div'), n = document.createElement('span'); d.className = 'item'; row.className = 'row'; n.className = 'name'; n.textContent = PARTS[k][0]; row.append(n);
+    const add = (label, aria, fn, cls, off) => { const b = document.createElement('button'); b.append(cls ? icon(label) : label); b.setAttribute('aria-label', aria); b.className = cls || ''; b.disabled = !!off; b.onclick = () => { fn(); save('cfg', cfg); drawLayout(); }; b.style.flex = cls ? '' : '0 0 auto'; row.append(b); };
+    if (k !== 'type') { const off = cfg.hide.includes(k); add(off ? 'Show' : 'Hide', (off ? 'Show ' : 'Hide ') + PARTS[k][0], () => { cfg.hide = off ? cfg.hide.filter(x => x !== k) : [...cfg.hide, k]; }); if (off) n.textContent += ' (hidden)'; }
+    const go = by => () => { const l = cfg.layout; [l[i], l[i + by]] = [l[i + by], l[i]]; };
+    add('up', 'Move ' + PARTS[k][0] + ' up', go(-1), 'arrow', i === 0); add('down', 'Move ' + PARTS[k][0] + ' down', go(1), 'arrow', i === cfg.layout.length - 1);
+    d.append(row); return d;
+  }));
+}
 $('size').onchange = () => { cfg.size = $('size').value; applySize(); save('cfg', cfg); };
 function applySize(){ document.documentElement.style.setProperty('--scale', cfg.size); }
 
@@ -805,15 +1014,15 @@ $('restoreFile').onchange = async () => {
   const f = $('restoreFile').files[0]; if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.app === 'my-voice-pack') { $('backupMsg').textContent = 'That is a voice file. Load it under “My own voice” above.'; return; }
+    if (d.app === 'my-voice-pack') { $('backupMsg').textContent = 'That is a voice file. Load it in Setup, My voice.'; return; }
     if (d.app !== 'my-voice' || !Array.isArray(d.phrases)) throw 0;
     if (!confirm('Replace the buttons on this phone with the ones in the copy?')) return;
     for (const [k, r] of Object.entries(d.audio || {})) { const rec = {buf:from64(r.data), type:r.type}; mem.audio.set(k, rec); await put('audio', k, rec); if (!k.startsWith('clip|')) audioIndex[k] = Date.now(); }
     phrases = d.phrases.map(p => ({id:String(p.id), text:String(p.text), clip:!!p.clip, take:+p.take || 0})); recent = (d.recent || []).map(String);
-    const c = d.cfg || {}; cfg = {...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || ''};
+    const c = d.cfg || {}; cfg = cleanCfg({...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || '', speed:c.speed, pause:c.pause, typing:c.typing, layout:c.layout, hide:c.hide});
     if ((d.voices || []).length) { voices = d.voices.map(v => ({id:String(v.id), name:String(v.name), shape:v.shape.map(Number), data:from64(v.data)})); cfg.local = String(c.local || voices[0].id); await put('kv', 'voices', voices); closeEngine(); startEngine().catch(() => {}); }
     save('phrases', phrases); save('recent', recent); save('cfg', cfg); save('audioIndex', audioIndex);
-    applySize(); drawSetup(); drawRecent(); $('backupMsg').textContent = 'Loaded.';
+    applySize(); drawSetup(); $('backupMsg').textContent = 'Loaded.';
   } catch (e) { $('backupMsg').textContent = 'That file is not a copy from this app.'; }
 };
 
@@ -824,11 +1033,11 @@ $('restoreFile').onchange = async () => {
     for (const k of ['phrases','recent','cfg','audioIndex','draft','voices']) loaded[k] = await idb('kv', 'readonly', s => s.get(k));
   } catch (e) { persistent = false; loaded = {}; } // never write defaults over buttons we failed to read
   phrases = loaded.phrases || DEFAULTS.map(text => ({id:newId(), text}));
-  recent = loaded.recent || []; audioIndex = loaded.audioIndex || {}; cfg = {...cfg, ...(loaded.cfg || {})};
+  recent = loaded.recent || []; audioIndex = loaded.audioIndex || {}; cfg = cleanCfg({...cfg, ...(loaded.cfg || {})});
   voices = loaded.voices || [];
   if (loaded.draft && !$('box').value) $('box').value = loaded.draft;
   if (persistent && !loaded.phrases) save('phrases', phrases);
-  applySize(); drawPhrases(); drawRecent(); idleNote();
+  applySize(); applyLayout(); idleNote();
   for (const p of phrases) for (const k of [p.clip && 'clip|' + p.id, ...sources().map(src => keyFor(src, p.text))]) // keep button sounds ready to go
     if (k) get('audio', k).then(r => r && mem.audio.set(k, r)).catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

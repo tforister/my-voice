@@ -15,13 +15,13 @@ On a Windows computer:
 1. Right-click my-voice-app.zip > Extract All. Open the my-voice folder.
 2. Double-click test-on-computer.bat. The app opens in the browser. Keep the black
    window open while you test. It needs Python, which it checks for.
-3. Setup > Load voice file > choose dad-voice-file.json, then tap Hear it.
+3. Setup > My voice > Load voice file, choose dad-voice-file.json, then tap Hear it.
 
 On a phone, with a temporary link:
 1. On a computer, go to app.netlify.com/drop and drag the my-voice folder onto the
    page. Do not include dad-voice-file.json.
 2. Open the link it gives you on the phone, and type the temporary password if asked.
-3. Setup > Load voice file > choose dad-voice-file.json, then tap Hear it.
+3. Setup > My voice > Load voice file, choose dad-voice-file.json, then tap Hear it.
 The link goes away after about an hour unless you make a free account to keep it.
 
 The test address and the final one are separate, so the voice has to be loaded again
@@ -50,14 +50,15 @@ PART 2. PUT IT ON THE PHONE
 PART 3. ADD HIS VOICE
 
 1. Get dad-voice-file.json onto the phone (AirDrop, email or text).
-2. On Wi-Fi, in the app: Setup > Load voice file, and choose it.
+2. On Wi-Fi, in the app: Setup > My voice > Load voice file, and choose it.
    It downloads the voice maker once, about 165 MB. Keep the app open.
 3. Tap Hear it on all three voices. Tap Use this one on the one most like him.
 4. Tap Save all buttons in my voice.
-5. Under Buttons, tap Hear it on each. If one sounds off, tap New take.
+5. In Setup > Buttons, tap a button to open it, then Hear it. If it sounds off, tap
+   New take.
 
 Setting up a second phone: on the first phone, Setup > Safety copy > Save a copy.
-On the second phone, open the app and use Load a copy. It brings the voice, the
+On the second phone, open the app and use Setup > Safety copy > Load a copy. It brings the voice, the
 buttons and the takes you picked. The safety copy holds his voice too, so keep it
 private.
 
@@ -71,10 +72,23 @@ PART 5. ELEVENLABS, WHEN HE IS APPROVED (optional, best quality)
 
 1. On the ElevenLabs website, create an API key. Allow only Text to Speech, and
    read access to Voices. Set a monthly credit limit on it.
-2. In the app: Setup > ElevenLabs voice. Paste the key, tap Find my voice, choose
+2. In the app: Setup > My voice > ElevenLabs voice. Paste the key, tap Find my voice, choose
    his voice, tap Use this voice, then Test it. Then save all buttons again.
 Never put the key in the files on GitHub. If the phone is lost, delete that key on
 the ElevenLabs website.
+
+MAKING IT HIS OWN
+
+- How fast he talks, and the pause before talking: Setup > My voice.
+  If the first word gets cut off on a Bluetooth speaker, choose the Long pause.
+- What shows first on the home screen: Setup > Home screen.
+- Size of the typing and the buttons: Setup > Text size.
+
+UPDATES
+
+When the files on GitHub change, each phone picks up the new version the next time
+or two the app is opened. The voice, buttons and settings stay on the phone. The
+version is at the bottom of Setup.
 
 WHICH VOICE SPEAKS, IN ORDER
 
