@@ -206,7 +206,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
   <section class="panel" id="pVoice" data-title="My voice" hidden>
     <div class="box">
     <div id="localBox">
-      <p>Made on this phone. Free, and works without internet after the first setup.</p>
+      <p id="localNote"></p>
       <div id="localList"></div>
       <div id="localProg" hidden><progress id="localBar" max="100" value="0"></progress></div>
       <p class="say" id="localMsg" role="status" aria-live="polite"></p>
@@ -316,7 +316,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <input type="file" id="restoreFile" accept="application/json,.json" hidden>
     <p class="say" id="backupMsg" role="status" style="margin-top:.8rem"></p>
   </section>
-  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 28, 2026 (4)</p>
+  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 30, 2026 (5)</p>
 </main>
 
 <script>
@@ -754,7 +754,7 @@ async function say(text, opts = {}){
   let reason = '';
   const played = async (rec, recorded) => { // true when it is done; false to try the next voice
     setBusy(true); if (opts.btn) opts.btn.classList.add('on');
-    try { await playBuffer(rec, me, {recorded}); finish(me, text, opts, ''); return true; }
+    try { await playBuffer(rec, me, {recorded}); finish(me, text, opts, reason && reason + ' Used the backup voice.'); return true; }
     catch (e) { if (e && e.name === 'NotAllowedError') { if (me === run) { setBusy(false); note('Ready. Tap again to hear it.', true); } return true; } return false; }
   };
   const waiting = () => { setBusy(true, 'Getting voice…'); if (opts.btn) opts.btn.classList.add('on'); };
@@ -765,16 +765,16 @@ async function say(text, opts = {}){
         if (rec && await played(rec, true)) return;
       }
       const list = sources();
-      for (const src of list) { // already made before: instant, no internet
-        const rec = me === run && await getMine(src, text);
-        if (rec && me === run && await played(rec)) return;
-      }
-      for (const src of list) {
+      for (const src of list) { // best voice first; each one tries its saved copy, then makes it
+        const saved = me === run && await getMine(src, text);
+        if (me !== run) return;
+        if (saved && await played(saved)) return;
         if (me !== run) return;
         if (src.kind === 'cloud') {
           if (navigator.onLine === false) { reason = 'No internet.'; continue; }
           waiting(); let rec = null;
-          try { rec = await limit(makeCloud(text), WAIT_MS + Math.min(9000, text.length * 15)); }
+          const spare = (await Promise.all(list.filter(x => x !== src).map(x => getMine(x, text)))).some(Boolean); // with a backup already saved, do not keep him waiting
+          try { rec = await limit(makeCloud(text), spare ? 3500 : WAIT_MS + Math.min(9000, text.length * 15)); }
           catch (e) { reason = e.message === 'timeout' ? 'The internet is slow.' : why(e); }
           if (me !== run) return;
           if (rec && await played(rec)) return;
@@ -786,7 +786,7 @@ async function say(text, opts = {}){
           waiting();
           const {rest, slow} = await speakLocal(text, src.id, me, opts.btn, seedOf(opts.phrase));
           if (me !== run) return;
-          if (!rest) return finish(me, text, opts, '');
+          if (!rest) return finish(me, text, opts, reason && reason + ' Used the backup voice.');
           reason = slow ? 'This one takes a while to make.' : 'My voice is not ready.';
           setBusy(true); note(reason + ' Using the phone voice.' + SILENT, true);
           await speakSystem(rest, me);
@@ -961,10 +961,10 @@ $('find').onclick = async () => {
   }
   $('find').disabled = false;
 };
-function connect(id, name){ cfg.key = $('key').value.trim(); cfg.voiceId = id; cfg.voiceName = name; save('cfg', cfg); $('key').value = ''; cmsg('Connected. Tap “Test it”.'); drawSetup(); }
+function connect(id, name){ cfg.key = $('key').value.trim(); cfg.voiceId = id; cfg.voiceName = name; save('cfg', cfg); $('key').value = ''; cmsg('Connected. Tap “Test it”.'); drawSetup(); prepare(false); }
 $('useVoice').onclick = () => { const o = $('voice').selectedOptions[0]; if (o) connect(o.value, o.dataset.name); };
 $('useId').onclick = () => { const v = $('voiceId').value.trim(); if (v && $('key').value.trim()) connect(v, 'my voice'); };
-$('model').onchange = () => { cfg.model = $('model').value; save('cfg', cfg); };
+$('model').onchange = () => { cfg.model = $('model').value; save('cfg', cfg); if (connected()) prepare(false); };
 $('disconnect').onclick = () => { if (!confirm('Disconnect the ElevenLabs voice?')) return; cfg.key = cfg.voiceId = cfg.voiceName = ''; save('cfg', cfg); cmsg(''); drawSetup(); };
 $('testVoice').onclick = async () => {
   stopAll(); unlock(); const me = run; cmsg('Getting voice…');
@@ -1002,12 +1002,13 @@ $('prep').onclick = () => prepare(false);
 const lmsg = m => { $('localMsg').textContent = m; };
 const HELLO = 'Hi, it’s me. How are you doing today?';
 function drawLocal(){
+  $('localNote').textContent = connected() && voices.length ? 'Your ElevenLabs voice is in use. The voice below is the backup for when there is no internet, so keep it.' : 'Made on this phone. Free, and works without internet after the first setup.';
   $('dropLocal').hidden = !voices.length; $('loadVoice').textContent = voices.length ? 'Load another voice file' : 'Load voice file'; $('loadVoice').className = voices.length ? '' : 'main';
   $('localList').replaceChildren(...voices.map(v => {
     const d = document.createElement('div'), n = document.createElement('strong'), r = document.createElement('div'), h = document.createElement('button'), u = document.createElement('button');
-    d.className = 'item'; r.className = 'row'; n.textContent = v.name; h.textContent = 'Hear it'; u.textContent = v.id === cfg.local ? 'In use' : 'Use this one';
+    d.className = 'item'; r.className = 'row'; n.textContent = v.name; h.textContent = 'Hear it'; u.textContent = v.id === cfg.local ? (connected() ? 'Backup voice' : 'In use') : connected() ? 'Use as backup' : 'Use this one';
     if (v.id === cfg.local) u.className = 'main'; u.setAttribute('aria-pressed', v.id === cfg.local);
-    h.onclick = () => hear(HELLO, v.id, h, lmsg); u.onclick = () => { cfg.local = v.id; save('cfg', cfg); vmsg('Now tap “Save all buttons in my voice”.'); drawSetup(); };
+    h.onclick = () => hear(HELLO, v.id, h, lmsg); u.onclick = () => { cfg.local = v.id; save('cfg', cfg); vmsg(connected() ? 'This is now the backup voice.' : 'Now tap “Save all buttons in my voice”.'); drawSetup(); };
     r.append(h, u); d.append(n, r); return d;
   }));
 }
@@ -1144,6 +1145,7 @@ $('restoreFile').onchange = async () => {
     if (blocked()) note('The voice maker kept closing the app, so it is off for now. Saved buttons still work.', true); // never get stuck in a crash loop
     else { startEngine().then(() => prepare(true)).catch(() => {}); idleNote(); }
   }
+  if (connected()) prepare(true);
 })();
 </script>
 </body>

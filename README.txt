@@ -74,7 +74,8 @@ PART 5. ELEVENLABS, WHEN HE IS APPROVED (optional, best quality)
 1. On the ElevenLabs website, create an API key. Allow only Text to Speech, and
    read access to Voices. Set a monthly credit limit on it.
 2. In the app: Setup > My voice > ElevenLabs voice. Paste the key, tap Find my voice, choose
-   his voice, tap Use this voice, then Test it. Then save all buttons again.
+   his voice, tap Use this voice, then Test it. The buttons save themselves in the
+   new voice. Keep the old voice: it is the backup when there is no internet.
 Never put the key in the files on GitHub. If the phone is lost, delete that key on
 the ElevenLabs website.
 
