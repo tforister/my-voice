@@ -84,6 +84,8 @@ MAKING IT HIS OWN
 - How fast he talks, and the pause before talking: Setup > My voice.
   If the first word gets cut off on a Bluetooth speaker, choose the Long pause.
 - Typing box at the bottom (like Messages) or at the top, and what shows first: Setup > Home screen.
+- How lively he sounds (ElevenLabs voice only): Setup > My voice > ElevenLabs voice.
+  Pick Calmer, Normal or Livelier.
 - Colors, and light or dark: Setup > Colors.
 - Size of the typing and the buttons: Setup > Text size.
 

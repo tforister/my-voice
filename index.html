@@ -112,6 +112,8 @@ input[type=range]{width:100%;min-height:2.6rem;accent-color:var(--go)}
 progress{width:100%;height:1rem;accent-color:var(--go)}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 .row button{flex:1 1 9rem}
+.seg button{flex:1 1 0;padding-inline:.3rem}
+.seg button[aria-pressed=true]{background:var(--go);color:var(--go-ink);font-weight:700}
 .main{background:var(--go);color:var(--go-ink);font-weight:700}
 #closeSetup{background:var(--card);color:var(--ink)}
 #themes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding-top:.6rem}
@@ -255,6 +257,9 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
           <option value="eleven_flash_v2_5">Older, fast</option>
           <option value="eleven_multilingual_v2">Older, natural</option>
         </select>
+        <label id="toneLabel">How lively I sound</label>
+        <div class="row seg" id="tones" role="group" aria-labelledby="toneLabel"><button data-tone="calm">Calmer</button><button data-tone="normal">Normal</button><button data-tone="lively">Livelier</button></div>
+        <p style="margin:.6rem 0 0">Tap one to choose it and hear it.</p>
         <div class="row"><button class="main" id="testVoice">Test it</button><button id="disconnect">Disconnect</button></div>
       </div>
       <p class="say" id="cloudMsg" role="status" aria-live="polite"></p>
@@ -316,7 +321,7 @@ summary{cursor:pointer;padding:.8rem .3rem;font-weight:600}
     <input type="file" id="restoreFile" accept="application/json,.json" hidden>
     <p class="say" id="backupMsg" role="status" style="margin-top:.8rem"></p>
   </section>
-  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 30, 2026 (5)</p>
+  <p class="credit">Voice made on this phone by Pocket TTS from Kyutai (CC BY 4.0), converted by KevinAHM (CC BY 4.0), run with pocket-tts-fast and ONNX Runtime (MIT).<br>App version: December 30, 2026 (6)</p>
 </main>
 
 <script>
@@ -409,7 +414,7 @@ function drawThemes(){
 
 /* ---------- state ---------- */
 let phrases = [], recent = [], audioIndex = {}, voices = [];
-let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1', speed:1, pause:'0.6', typing:'17', layout:['buttons','recent'], hide:[], color:'blue', mode:'dark', box:'bottom'};
+let cfg = {key:'', voiceId:'', voiceName:'', model:MODELS[0], local:'', sysVoice:'', rate:1, size:'1', speed:1, pause:'0.6', typing:'17', layout:['buttons','recent'], hide:[], color:'blue', mode:'dark', box:'bottom', tone:'normal'};
 const PARTS = {buttons:['Buttons','phraseWrap'], recent:['Said before','recentWrap']};
 function cleanCfg(c){ // anything missing or odd goes back to normal
   const n = +c.speed; c.speed = n >= .7 && n <= 1.3 ? n : 1;
@@ -417,7 +422,7 @@ function cleanCfg(c){ // anything missing or odd goes back to normal
   c.typing = ['17','21','27'].includes(String(c.typing)) ? String(c.typing) : '17';
   const l = Array.isArray(c.layout) ? c.layout.filter((k, i, a) => PARTS[k] && a.indexOf(k) === i) : [];
   c.layout = [...l, ...Object.keys(PARTS).filter(k => !l.includes(k))];
-  if (!Object.hasOwn(THEMES, c.color)) c.color = 'blue'; if (!['auto','light','dark'].includes(c.mode)) c.mode = 'dark'; if (c.box !== 'top') c.box = 'bottom';
+  if (!Object.hasOwn(THEMES, c.color)) c.color = 'blue'; if (!['auto','light','dark'].includes(c.mode)) c.mode = 'dark'; if (c.box !== 'top') c.box = 'bottom'; if (!Object.hasOwn(TONES, c.tone)) c.tone = 'normal';
   c.hide = Array.isArray(c.hide) ? c.hide.filter(k => k === 'buttons' || k === 'recent') : [];
   return c;
 }
@@ -425,7 +430,9 @@ const save = (k, v) => put('kv', k, v).catch(() => {});
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const tidy = t => t.replace(/\s+/g, ' ').trim();
 const connected = () => !!(cfg.key && cfg.voiceId);
-const sources = () => [connected() && {kind:'cloud', id:cfg.voiceId + '|' + cfg.model}, cfg.local && voices.some(v => v.id === cfg.local) && {kind:'local', id:cfg.local}].filter(Boolean);
+const TONES = {calm:{stability:.8, similarity_boost:.75}, normal:null, lively:{stability:.25, similarity_boost:.75}}; // normal sends nothing, so ElevenLabs uses the voice's own settings
+const cloudId = () => cfg.voiceId + '|' + cfg.model + (cfg.tone === 'normal' ? '' : '|' + cfg.tone);
+const sources = () => [connected() && {kind:'cloud', id:cloudId()}, cfg.local && voices.some(v => v.id === cfg.local) && {kind:'local', id:cfg.local}].filter(Boolean);
 const own = () => sources().length > 0;               // is any copy of his own voice set up?
 const keyFor = (src, t) => src.id + '|' + tidy(t);
 const pinnedKeys = () => new Set(sources().flatMap(src => phrases.map(p => keyFor(src, p.text))));
@@ -577,20 +584,21 @@ function speakSystem(text, me){
 class VoiceError extends Error { constructor(code, m){ super(m); this.code = code; } }
 const pending = new Map();
 function makeCloud(text){ // one request per sentence, even if tapped twice
-  const k = cfg.voiceId + '|' + cfg.model + '|' + tidy(text);
+  const k = cloudId() + '|' + tidy(text);
   if (!pending.has(k)) pending.set(k, requestAudio(tidy(text), k).finally(() => pending.delete(k)));
   return pending.get(k);
 }
 async function requestAudio(text, k){
-  const id = cfg.voiceId, key = cfg.key;
-  const order = [cfg.model, ...MODELS.filter(m => m !== cfg.model)];
+  const id = cfg.voiceId, key = cfg.key, tone = TONES[cfg.tone];
+  const order = [cfg.model, ...MODELS.filter(m => m !== cfg.model)].map(m => [m, tone]);
+  if (tone) order.push([cfg.model, null]); // if the setting is ever refused, still speak
   let last;
-  for (const model of order) {
+  for (const [model, set] of order) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
     try {
       const r = await fetch(API + '/text-to-speech/' + encodeURIComponent(id) + '?output_format=mp3_44100_128', {
         method:'POST', signal:stop.signal, headers:{'xi-api-key':key, 'Content-Type':'application/json'},
-        body: JSON.stringify({text, model_id:model})
+        body: JSON.stringify(set ? {text, model_id:model, voice_settings:set} : {text, model_id:model})
       });
       if (r.ok) {
         const buf = await r.arrayBuffer();
@@ -886,7 +894,7 @@ $('closeSetup').onclick = () => {
 function drawSetup(){
   $('nosave').hidden = persistent;
   $('voiceOff').hidden = connected(); $('voiceOn').hidden = !connected();
-  $('voiceName').textContent = cfg.voiceName || 'my voice'; $('model').value = cfg.model; $('prepRow').hidden = !own(); drawLocal();
+  $('voiceName').textContent = cfg.voiceName || 'my voice'; $('model').value = cfg.model; drawTones(); $('prepRow').hidden = !own(); drawLocal();
   $('rate').value = cfg.rate; $('size').value = cfg.size; $('typing').value = cfg.typing; $('speedRow').hidden = !own(); drawSpeed(); $('boxAt').value = cfg.box; drawLayout();
   $('pause').value = cfg.pause; drawSysVoices(); drawEditor(); drawThemes(); drawMenu();
 }
@@ -971,6 +979,15 @@ $('testVoice').onclick = async () => {
   try { await limit(makeCloud('Hi. This is my voice.'), 25000).then(r => { cmsg('Playing. If it is quiet, turn the volume up.'); return playBuffer(r, me); }); cmsg('Working.'); }
   catch (e) { hushOff(); cmsg(e.message === 'timeout' ? 'The internet is too slow right now. Try again.' : why(e)); }
 };
+const TONE_LINE = 'Hey, it’s me. I was thinking about coming by this weekend if you’re around.';
+function drawTones(){ document.querySelectorAll('#tones button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === cfg.tone)); }
+document.querySelectorAll('#tones button').forEach(b => { b.onclick = async () => { // the buttons save themselves in the new tone when Setup closes
+  stopAll(); unlock(); const me = run; cfg.tone = b.dataset.tone; save('cfg', cfg); drawTones(); cmsg('Getting voice…');
+  try {
+    const rec = await getMine(sources()[0], TONE_LINE) || await limit(makeCloud(TONE_LINE), 25000); if (me !== run) return;
+    cmsg(b.textContent + ' is on. Playing…'); await playBuffer(rec, me); if (me === run) cmsg(b.textContent + ' is on.');
+  } catch (e) { if (me === run) { hushOff(); cmsg(b.textContent + ' is on. ' + (e.message === 'timeout' ? 'The internet is too slow to play it right now.' : why(e))); } }
+}; });
 let preparing = false, again = false;
 async function saveOne(p){ // make sure one button is saved in the best voice we have
   let failed = null;
@@ -1110,7 +1127,7 @@ $('restoreFile').onchange = async () => {
     if (!confirm('Replace the buttons on this phone with the ones in the copy?')) return;
     for (const [k, r] of Object.entries(d.audio || {})) { const rec = {buf:from64(r.data), type:r.type}; mem.audio.set(k, rec); await put('audio', k, rec); if (!k.startsWith('clip|')) audioIndex[k] = Date.now(); }
     phrases = d.phrases.map(p => ({id:String(p.id), text:String(p.text), clip:!!p.clip, take:+p.take || 0})); recent = (d.recent || []).map(String);
-    const c = d.cfg || {}; cfg = cleanCfg({...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || '', speed:c.speed, pause:c.pause, typing:c.typing, layout:c.layout, hide:c.hide, color:c.color, mode:c.mode, box:c.box});
+    const c = d.cfg || {}; cfg = cleanCfg({...cfg, rate:+c.rate || 1, size:String(c.size || '1'), sysVoice:c.sysVoice || '', speed:c.speed, pause:c.pause, typing:c.typing, layout:c.layout, hide:c.hide, color:c.color, mode:c.mode, box:c.box, tone:c.tone});
     if ((d.voices || []).length) { voices = d.voices.map(v => ({id:String(v.id), name:String(v.name), shape:v.shape.map(Number), data:from64(v.data)})); cfg.local = String(c.local || voices[0].id); await put('kv', 'voices', voices); closeEngine(); startEngine().catch(() => {}); }
     save('phrases', phrases); save('recent', recent); save('cfg', cfg); save('audioIndex', audioIndex);
     applySize(); drawSetup(); $('backupMsg').textContent = 'Loaded.';
